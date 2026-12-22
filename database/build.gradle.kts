@@ -1,16 +1,14 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "commanderpepper.helpmechoose.database"
-    compileSdk = 33
+    compileSdk = 37
 
     defaultConfig {
-        minSdk = 21
-        targetSdk = 33
+        minSdk = 24
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -23,28 +21,31 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "1.8"
+    lint {
+        targetSdk = 33
+    }
+    testOptions {
+        targetSdk = 33
     }
 }
 
 dependencies {
     // Modules
-    implementation(project(mapOf("path" to ":uimodel")))
+    implementation(project(":uimodel"))
 
     // Room
     implementation(libs.room.ktx)
     implementation(libs.room.runtime)
-    annotationProcessor(libs.room.compiler)
-    kapt(libs.room.compiler)
+    ksp(libs.room.compiler)
 
     // Coroutines
     implementation(libs.coroutines.core)
 
     // Koin
+    implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
 
@@ -56,7 +57,6 @@ dependencies {
     // Android Test libraries
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.coroutines.test)
 

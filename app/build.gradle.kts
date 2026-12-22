@@ -2,8 +2,8 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 }
 
 // Load keystore if present (it is gitignored, so fresh clones won't have it)
@@ -16,11 +16,11 @@ if (hasKeystore) {
 
 android {
     namespace = "commanderpepper.helpmechoose"
-    compileSdk = 33
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "commanderpepper.helpmechoose"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 33
         versionCode = 5
         versionName = "2.0"
@@ -41,11 +41,16 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (hasKeystore) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
@@ -64,6 +69,7 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.androidx.lifecycle.extensions)
 
+    implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
 
@@ -73,8 +79,7 @@ dependencies {
 
     implementation(libs.room.ktx)
     implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
-    annotationProcessor(libs.room.compiler)
+    ksp(libs.room.compiler)
 
     implementation(libs.navigation.compose)
     implementation(libs.navigation.ui)

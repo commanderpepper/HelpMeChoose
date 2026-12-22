@@ -23,12 +23,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koin.androidx.compose.navigation.koinNavViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HMCDetailUI(
     modifier: Modifier = Modifier,
-    viewModel: HMCDetailViewModel = koinNavViewModel(),
+    viewModel: HMCDetailViewModel = koinViewModel(),
     onSortClick: (String) -> Unit
 ) {
     val hmcDetailUIState = viewModel.hmcDetailUIState.collectAsState()
