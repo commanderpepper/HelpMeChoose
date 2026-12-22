@@ -50,5 +50,6 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)
-    implementation(libs.compose.uitooling)
+    implementation(libs.compose.uitooling.preview)
+    debugImplementation(libs.compose.uitooling)
 }

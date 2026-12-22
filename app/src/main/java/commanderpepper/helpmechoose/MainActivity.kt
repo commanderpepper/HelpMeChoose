@@ -1,8 +1,8 @@
 package commanderpepper.helpmechoose
 
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -11,7 +11,7 @@ import commanderpepper.helpmechoose.ui.home.HMCHomeUI
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListUI
 import commanderpepper.helpmechoose.ui.sort.HMCSortListUI
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

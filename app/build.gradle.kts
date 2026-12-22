@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
 }
 
 // Load keystore if present (it is gitignored, so fresh clones won't have it)
@@ -62,12 +61,9 @@ dependencies {
     implementation(project(":database"))
     implementation(project(":ui"))
 
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.android.material)
-    implementation(libs.coroutines.core)
-    implementation(libs.coroutines.android)
-    implementation(libs.androidx.lifecycle.extensions)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.navigation.compose)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
@@ -76,11 +72,4 @@ dependencies {
     testImplementation(libs.junit.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.espresso)
-
-    implementation(libs.room.ktx)
-    implementation(libs.room.runtime)
-    ksp(libs.room.compiler)
-
-    implementation(libs.navigation.compose)
-    implementation(libs.navigation.ui)
 }
