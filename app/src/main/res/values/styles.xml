@@ -1,7 +1,8 @@
 <resources>
 
-    <!-- Base application theme. A platform theme, so the app doesn't need AppCompat. -->
-    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
+    <!-- Base application theme. A platform theme, so the app doesn't need AppCompat.
+         No action bar: the top bar is drawn in Compose so it can handle edge-to-edge insets. -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="android:colorPrimary">@color/colorPrimary</item>
         <item name="android:colorPrimaryDark">@color/colorPrimaryDark</item>

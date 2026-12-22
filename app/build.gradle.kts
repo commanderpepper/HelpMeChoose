@@ -20,7 +20,7 @@ android {
     defaultConfig {
         applicationId = "commanderpepper.helpmechoose"
         minSdk = 24
-        targetSdk = 33
+        targetSdk = 36
         versionCode = 5
         versionName = "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -63,6 +63,7 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
     implementation(libs.navigation.compose)
 
     implementation(platform(libs.koin.bom))

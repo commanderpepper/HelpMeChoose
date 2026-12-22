@@ -27,10 +27,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     lint {
-        targetSdk = 33
+        targetSdk = 36
     }
     testOptions {
-        targetSdk = 33
+        targetSdk = 36
     }
 }
 
