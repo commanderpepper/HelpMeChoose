@@ -13,9 +13,7 @@ koinAndroidxCompose = "3.4.4"
 navigation="2.6.0"
 
 # plugins
-androidLibraryPlugin = "7.3.1"
-kotlinAndroidPlugin = "1.8.21"
-kotlinKaptPlugin = "1.8.21"
+agp = "8.0.1"
 
 [libraries]
 # Room
@@ -71,8 +69,9 @@ navigation-ui = { group = "androidx.navigation", name = "navigation-ui-ktx", ver
 
 [plugins]
 # Android
-android-library = { id = "com.android.library" , version.ref = "androidLibraryPlugin"}
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 
 # Kotlin
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlinAndroidPlugin" }
-kotlin-kapt = { id = "org.jetbrains.kotlin.kapt" , version.ref = "kotlinKaptPlugin"}
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
