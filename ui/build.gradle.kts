@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -40,8 +41,12 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
-    // Navigation
+    // Navigation (type-safe routes live in this module)
     implementation(libs.navigation.compose)
+    implementation(libs.kotlinx.serialization.core)
+
+    // Lifecycle-aware state collection
+    implementation(libs.androidx.lifecycle.runtime.compose)
 
     // Compose
     implementation(platform(libs.compose.bom))

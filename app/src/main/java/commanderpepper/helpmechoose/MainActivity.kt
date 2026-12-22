@@ -23,6 +23,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUI
 import commanderpepper.helpmechoose.ui.home.HMCHomeUI
+import commanderpepper.helpmechoose.ui.navigation.DetailRoute
+import commanderpepper.helpmechoose.ui.navigation.HomeRoute
+import commanderpepper.helpmechoose.ui.navigation.NewListRoute
+import commanderpepper.helpmechoose.ui.navigation.SortRoute
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListUI
 import commanderpepper.helpmechoose.ui.sort.HMCSortListUI
 
@@ -54,30 +58,30 @@ class MainActivity : ComponentActivity() {
                         .padding(innerPadding)
                         .consumeWindowInsets(innerPadding),
                     navController = navController,
-                    startDestination = "list"
+                    startDestination = HomeRoute
                 ) {
-                    composable("list") {
+                    composable<HomeRoute> {
                         HMCHomeUI(
                             onHMCClick = { listId ->
-                                navController.navigate("detail/$listId")
+                                navController.navigate(DetailRoute(listId))
                             },
                             onAddClick = {
-                                navController.navigate(route = "newlist")
+                                navController.navigate(NewListRoute)
                             },
                             onSortClick = { listId ->
-                                navController.navigate("sort/$listId")
+                                navController.navigate(SortRoute(listId))
                             }
                         )
                     }
-                    composable("newlist") {
-                        HMCNewListUI(navController = navController)
+                    composable<NewListRoute> {
+                        HMCNewListUI(onListCreated = { navController.navigateUp() })
                     }
-                    composable("detail/{listId}") {
+                    composable<DetailRoute> {
                         HMCDetailUI(onSortClick = { listId ->
-                            navController.navigate("sort/$listId")
+                            navController.navigate(SortRoute(listId))
                         })
                     }
-                    composable("sort/{listId}") {
+                    composable<SortRoute> {
                         HMCSortListUI(doneSorting = {
                             navController.navigateUp()
                         })

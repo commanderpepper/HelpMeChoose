@@ -14,7 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -31,7 +31,7 @@ fun HMCDetailUI(
     viewModel: HMCDetailViewModel = koinViewModel(),
     onSortClick: (String) -> Unit
 ) {
-    val hmcDetailUIState = viewModel.hmcDetailUIState.collectAsState()
+    val hmcDetailUIState = viewModel.hmcDetailUIState.collectAsStateWithLifecycle()
     HMCDetailUI(
         modifier = modifier,
         hmcDetailUIState = hmcDetailUIState.value,

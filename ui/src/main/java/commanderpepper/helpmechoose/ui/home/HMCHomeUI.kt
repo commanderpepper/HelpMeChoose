@@ -9,7 +9,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,7 +25,7 @@ fun HMCHomeUI(
     onSortClick: (String) -> Unit,
     onAddClick: () -> Unit,
 ){
-    val homeUIState = hmcHomeViewModel.hmcItemList.collectAsState()
+    val homeUIState = hmcHomeViewModel.hmcItemList.collectAsStateWithLifecycle()
     HMCHomeUI(
         modifier = modifier.padding(16.dp),
         homeUIState = homeUIState.value,
