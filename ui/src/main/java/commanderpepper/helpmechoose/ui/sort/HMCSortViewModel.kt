@@ -3,6 +3,8 @@ package commanderpepper.helpmechoose.ui.sort
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import commanderpepper.helpmechoose.ui.navigation.SortRoute
 import commanderpepper.helpmechoose.database.HMCListDataSource
 import commanderpepper.helpmechoose.database.model.HMCListsValues
 import commanderpepper.helpmechoose.database.model.Relation
@@ -19,7 +21,7 @@ class HMCSortViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val hmcListDataSource: HMCListDataSource
 ): ViewModel() {
-    private val listId: String = savedStateHandle["listId"]!!
+    private val listId: String = savedStateHandle.toRoute<SortRoute>().listId
     private val hmcListValues = hmcListDataSource.getHMCListsValues(listId)
     private var indexToPresent = MutableStateFlow(0)
 

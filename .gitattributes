@@ -1,0 +1,4 @@
+# The Unix wrapper script must keep LF endings to run on Linux/macOS/CI
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

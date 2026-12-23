@@ -3,10 +3,12 @@ package commanderpepper.helpmechoose.ui.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import commanderpepper.helpmechoose.database.HMCListDataSource
 import commanderpepper.helpmechoose.database.model.HMCListsValues
 import commanderpepper.helpmechoose.database.model.Relation
 import commanderpepper.helpmechoose.ui.R
+import commanderpepper.helpmechoose.ui.navigation.DetailRoute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
@@ -19,12 +21,12 @@ class HMCDetailViewModel(
     hmcListDataSource: HMCListDataSource
 ) : ViewModel() {
 
-    private val listId: String = savedStateHandle["listId"]!!
+    private val listId: String = savedStateHandle.toRoute<DetailRoute>().listId
     private val hmcListsFlow = hmcListDataSource.getHMCList(listId)
     private val hmcListValues = hmcListDataSource.getHMCListsValues(listId)
 
     val hmcDetailUIState =
-        hmcListsFlow.catch { HMCDetailUIState.Error }.combine(hmcListValues) { list, values ->
+        hmcListsFlow.combine(hmcListValues) { list, values ->
             if (list != null && values.isNotEmpty()) {
                 HMCDetailUIState.Success(
                     HMCDetailListUI(
@@ -36,7 +38,7 @@ class HMCDetailViewModel(
             } else {
                 HMCDetailUIState.Error
             }
-        }.flowOn(Dispatchers.IO).stateIn(
+        }.catch { emit(HMCDetailUIState.Error) }.flowOn(Dispatchers.IO).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
             HMCDetailUIState.Loading

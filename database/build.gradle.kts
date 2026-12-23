@@ -1,16 +1,14 @@
 plugins {
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.kapt")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "commanderpepper.helpmechoose.database"
-    compileSdk = 33
+    compileSdk = 37
 
     defaultConfig {
-        minSdk = 21
-        targetSdk = 33
+        minSdk = 24
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -23,44 +21,38 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "1.8"
+    lint {
+        targetSdk = 36
+    }
+    testOptions {
+        targetSdk = 36
     }
 }
 
 dependencies {
     // Modules
-    implementation(project(mapOf("path" to ":uimodel")))
+    implementation(project(":uimodel"))
 
     // Room
     implementation(libs.room.ktx)
     implementation(libs.room.runtime)
-    annotationProcessor(libs.room.compiler)
-    kapt(libs.room.compiler)
+    ksp(libs.room.compiler)
 
     // Coroutines
     implementation(libs.coroutines.core)
 
     // Koin
+    implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
 
-    // Test libraries
-    testImplementation(libs.junit.junit)
-    testImplementation(libs.room.testing)
-    testImplementation(libs.coroutines.test)
-
-    // Android Test libraries
+    // Instrumented tests (HMCListDAOTest runs Room on a device)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.room.testing)
-    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.coroutines.test)
-
-    // Turbine for Flow testing
-    testImplementation (libs.turbine.turbine)
-    androidTestImplementation (libs.turbine.turbine)
+    androidTestImplementation(libs.turbine.turbine)
 }

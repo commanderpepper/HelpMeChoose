@@ -1,6 +1,22 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "HelpMeChoose"
+
 include(":app")
 include(":database")
-
-//enableFeaturePreview("VERSION_CATALOGS")
 include(":ui")
 include(":uimodel")

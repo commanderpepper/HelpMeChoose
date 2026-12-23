@@ -16,7 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -27,18 +27,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import commanderpepper.helpmechoose.ui.R
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HMCNewListUI(
     modifier: Modifier = Modifier,
-    navController: NavController,
-    hmcNewListViewModel: HMCNewListViewModel = koinViewModel<HMCNewListViewModel>()
+    hmcNewListViewModel: HMCNewListViewModel = koinViewModel<HMCNewListViewModel>(),
+    onListCreated: () -> Unit
 ) {
-    val newsListUI = hmcNewListViewModel.newListUIState.collectAsState()
-    val saveToDbStates = hmcNewListViewModel.saveToDBStates.collectAsState()
+    val newsListUI = hmcNewListViewModel.newListUIState.collectAsStateWithLifecycle()
+    val saveToDbStates = hmcNewListViewModel.saveToDBStates.collectAsStateWithLifecycle()
 
     HMCNewListUI(
         modifier = modifier,
@@ -49,9 +49,7 @@ fun HMCNewListUI(
         onSaveClick = hmcNewListViewModel::saveToDB,
         onErrorDismiss = hmcNewListViewModel::dismissClicked,
         onItemRemove = hmcNewListViewModel::removeItem,
-        onSuccessfulCreation = {
-            navController.navigateUp()
-        }
+        onSuccessfulCreation = onListCreated
     )
 }
 
@@ -130,7 +128,8 @@ fun HMCNewListUI(
             }
 
             SaveToDBStates.Success -> {
-                onSuccessfulCreation()
+                // Navigate once, not on every recomposition
+                LaunchedEffect(Unit) { onSuccessfulCreation() }
             }
         }
     }

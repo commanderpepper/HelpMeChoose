@@ -1,56 +1,66 @@
 plugins {
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.kapt")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
     namespace = "commanderpepper.helpmechoose.ui"
-    compileSdk = 33
+    compileSdk = 37
 
     defaultConfig {
-        minSdk = 21
-        targetSdk = 33
+        minSdk = 24
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
     }
 
     buildFeatures {
         compose = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.3.2"
-    }
-
-    kotlinOptions {
-        jvmTarget = "1.8"
-    }
-
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        targetSdk = 36
+    }
+    testOptions {
+        targetSdk = 36
     }
 }
 
 dependencies {
     // Modules
-    implementation(project(mapOf("path" to ":uimodel")))
-    implementation(project(mapOf("path" to ":database")))
+    implementation(project(":uimodel"))
+    implementation(project(":database"))
 
     // Koin
+    implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
-    implementation(libs.koin.androidx.compose.navigation)
+
+    // Navigation (type-safe routes live in this module)
+    implementation(libs.navigation.compose)
+    implementation(libs.kotlinx.serialization.core)
+
+    // Lifecycle-aware state collection
+    implementation(libs.androidx.lifecycle.runtime.compose)
 
     // Compose
+    implementation(platform(libs.compose.bom))
     implementation(libs.compose.animation)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)
-    implementation(libs.compose.uitooling)
+    implementation(libs.compose.uitooling.preview)
+    debugImplementation(libs.compose.uitooling)
 
+    // Unit tests
+    testImplementation(libs.junit.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine.turbine)
+    testImplementation(libs.robolectric)
 }

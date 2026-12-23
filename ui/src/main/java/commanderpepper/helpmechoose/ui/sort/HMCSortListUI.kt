@@ -11,13 +11,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import commanderpepper.helpmechoose.database.model.Relation
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HMCSortListUI(
@@ -25,7 +26,7 @@ fun HMCSortListUI(
     hmcSortViewModel: HMCSortViewModel = koinViewModel(),
     doneSorting: () -> Unit
 ) {
-    val hmcSortUIState = hmcSortViewModel.hmcSortUIState.collectAsState()
+    val hmcSortUIState = hmcSortViewModel.hmcSortUIState.collectAsStateWithLifecycle()
     HMCSortListUI(
         modifier = modifier,
         hmcSortUIState = hmcSortUIState.value,
@@ -63,7 +64,8 @@ fun HMCSortListUI(
         }
 
         HMCSortUIState.DoneSorting -> {
-            doneSorting()
+            // Navigate once, not on every recomposition
+            LaunchedEffect(Unit) { doneSorting() }
         }
 
         is HMCSortUIState.Success -> {
