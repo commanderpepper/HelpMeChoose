@@ -33,9 +33,3 @@ android {
         targetSdk = 36
     }
 }
-
-dependencies {
-    testImplementation(libs.junit.junit)
-    androidTestImplementation(libs.androidx.test.junit)
-    androidTestImplementation(libs.androidx.test.espresso)
-}

@@ -49,18 +49,10 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.android)
 
-    // Test libraries
-    testImplementation(libs.junit.junit)
-    testImplementation(libs.room.testing)
-    testImplementation(libs.coroutines.test)
-
-    // Android Test libraries
+    // Instrumented tests (HMCListDAOTest runs Room on a device)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.coroutines.test)
-
-    // Turbine for Flow testing
-    testImplementation (libs.turbine.turbine)
-    androidTestImplementation (libs.turbine.turbine)
+    androidTestImplementation(libs.turbine.turbine)
 }

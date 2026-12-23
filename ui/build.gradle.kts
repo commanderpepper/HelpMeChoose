@@ -57,4 +57,10 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.uitooling.preview)
     debugImplementation(libs.compose.uitooling)
+
+    // Unit tests
+    testImplementation(libs.junit.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine.turbine)
+    testImplementation(libs.robolectric)
 }

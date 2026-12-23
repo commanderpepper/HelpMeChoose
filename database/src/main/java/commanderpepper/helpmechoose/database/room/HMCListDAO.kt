@@ -50,7 +50,8 @@ interface HMCListDAO {
     /**
      * Retrieve all HMC Lists Value pairs that match the id given
      */
-    @Query("SELECT * FROM HMCListsValues WHERE listid = :id")
+    // Sorting steps through these pairs by index, so the order must be stable
+    @Query("SELECT * FROM HMCListsValues WHERE listid = :id ORDER BY key1, key2")
     fun getHMCListsValues(id: String): Flow<List<HMCListsValues>>
 
     /**

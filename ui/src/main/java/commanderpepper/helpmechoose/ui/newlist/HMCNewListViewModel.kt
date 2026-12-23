@@ -51,7 +51,7 @@ class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): Vie
         else {
             viewModelScope.launch {
                 val message = when {
-                    _newListUIState.value.name.isEmpty() && _newListUIState.value.name.isEmpty() -> "You've got no name for your list and no items either"
+                    _newListUIState.value.name.isEmpty() && _newListUIState.value.values.isEmpty() -> "You've got no name for your list and no items either"
                     _newListUIState.value.name.isEmpty() -> "You've got no name for your list"
                     _newListUIState.value.values.isEmpty() -> "You've got no items in your list"
                     _newListUIState.value.values.size <= 1 -> "That's hardly a list"
