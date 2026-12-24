@@ -1,12 +1,16 @@
 # HelpMeChoose
 
-An Android app that ranks a list for you. Add the things you can't decide between, answer "which do you like better?" for each pair, and get a ranked list with points.
+An app for Android and desktop that ranks a list for you. Add the things you can't decide between, answer "which do you like better?" for each pair, and get a ranked list with points.
 
-[Get it on Google Play](https://play.google.com/store/apps/details?id=commanderpepper.helpmechoose)
+[Get it on Google Play](https://play.google.com/store/apps/details?id=commanderpepper.helpmechoose) · Desktop: [build and run it from source](#building) (Windows, macOS, Linux)
 
 | Your lists | New list | Sorting | Results |
 |---|---|---|---|
 | <img src="docs/screenshots/home.png" width="200" alt="Home screen with saved lists"> | <img src="docs/screenshots/newlist.png" width="200" alt="Creating a new list"> | <img src="docs/screenshots/sort.png" width="200" alt="Choosing between two items"> | <img src="docs/screenshots/detail.png" width="200" alt="Ranked results with trophies"> |
+
+The desktop app shares the same screens and code:
+
+<img src="docs/screenshots/desktop.png" width="300" alt="Ranked results in the desktop app">
 
 ## How it works
 
@@ -18,34 +22,40 @@ You can re-sort a list at any time; new answers replace old ones.
 
 ## Tech stack
 
-- **Kotlin** 2.4 and **Jetpack Compose** with Material 3
-- **Room** for storage, with **KSP**
+- **Kotlin Multiplatform** 2.4 and **Compose Multiplatform** 1.13 with Material 3
+- **Room** (multiplatform) for storage, with **KSP**
 - **Koin** for dependency injection
-- **Navigation Compose** with type-safe routes
+- **Navigation Compose** (multiplatform) with type-safe routes
 - **Coroutines and Flow**: ViewModels expose `StateFlow`, collected with `collectAsStateWithLifecycle`
-- Edge-to-edge UI, targeting Android 16 (API 36); minimum Android 7.0 (API 24)
-- **Tests:** JUnit, kotlinx-coroutines-test, Robolectric, Turbine, and instrumented Room tests
+- **Android:** edge-to-edge UI, targeting Android 16 (API 36); minimum Android 7.0 (API 24)
+- **Desktop:** Compose for Desktop on the JVM, with SQLite bundled through `sqlite-bundled`
+- **Tests:** JUnit, kotlinx-coroutines-test and Turbine on the JVM, including the Room DAO tests and an end-to-end UI test of the desktop app
 
 ## Modules
 
 | Module | Contents |
 |---|---|
-| `:app` | `MainActivity`, the navigation graph, and Koin setup |
-| `:ui` | Compose screens, ViewModels, and the navigation routes |
-| `:database` | Room entities, DAO, database, and `HMCListDataSource` |
-| `:uimodel` | Plain models shared between `:database` and `:ui` |
+| `:androidApp` | `MainActivity` and `HMCApplication` (Koin setup) |
+| `:desktopApp` | Desktop entry point: `main()` starts Koin and shows `App()` in a window |
+| `:shared` | Kotlin Multiplatform module (Android and desktop): the shared `App()` with its screens, ViewModels and navigation routes, plus Room and `HMCListDataSource` |
 
 ## Building
 
 Requirements:
 
 - JDK 17 or newer
-- A recent Android Studio that supports AGP 9.4
-- Android SDK Platform 37
+- Android SDK Platform 37.2, also for desktop-only builds, since `shared` always builds for Android too
+- For Android development: a recent Android Studio that supports AGP 9.4
 
 ```sh
+# Android
 ./gradlew assembleDebug
+
+# Desktop (Windows, macOS or Linux)
+./gradlew :desktopApp:run
 ```
+
+The desktop app keeps its lists in the user's app-data folder: `%APPDATA%\HelpMeChoose` on Windows, `~/Library/Application Support/HelpMeChoose` on macOS, and `~/.local/share/HelpMeChoose` on Linux.
 
 ### Release signing (optional)
 
@@ -61,13 +71,13 @@ keyPassword=...
 ## Tests
 
 ```sh
-# ViewModel and scoring tests (JVM, no device needed)
-./gradlew :ui:testDebugUnitTest
+# ViewModel, scoring and Room DAO tests (JVM, no device needed)
+./gradlew :shared:jvmTest
 
-# Room DAO tests (needs a device or emulator)
-./gradlew :database:connectedDebugAndroidTest
+# End-to-end UI test of the desktop app (create, sort, reopen)
+./gradlew :desktopApp:test
 ```
 
 ## Privacy
 
-Lists are stored only in a local database on the device, and nothing is shared. See the [privacy policy](privacyPolicy).
+Lists are stored only in a local database on your phone or computer, and nothing is shared. See the [privacy policy](privacyPolicy).
