@@ -7,13 +7,14 @@ import commanderpepper.helpmechoose.database.model.HMCLists
 import commanderpepper.helpmechoose.database.model.HMCListsValues
 import commanderpepper.helpmechoose.database.model.Relation
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
+import kotlin.uuid.Uuid
 
 class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): ViewModel() {
 
@@ -44,7 +45,7 @@ class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): Vie
         if(_newListUIState.value.isValid()){
             // save
             viewModelScope.launch {
-                createNewList(listId = UUID.randomUUID().toString(), listName = _newListUIState.value.name, listValues = _newListUIState.value.values)
+                createNewList(listId = Uuid.random().toString(), listName = _newListUIState.value.name, listValues = _newListUIState.value.values)
                 _saveToDbState.emit(SaveToDBStates.Success)
             }
         }

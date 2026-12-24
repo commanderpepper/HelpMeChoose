@@ -7,9 +7,9 @@ import androidx.navigation.toRoute
 import commanderpepper.helpmechoose.database.HMCListDataSource
 import commanderpepper.helpmechoose.database.model.HMCListsValues
 import commanderpepper.helpmechoose.database.model.Relation
-import commanderpepper.helpmechoose.ui.R
 import commanderpepper.helpmechoose.ui.navigation.DetailRoute
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -83,22 +83,19 @@ class HMCDetailViewModel(
                 0 -> hmcDetailListItem.copy(
                     itemSize = 24,
                     textSize = 24,
-                    trophyColor = R.color.gold_trophy,
-                    itemTrophy = R.drawable.ic_trophy
+                    trophy = Trophy.GOLD
                 )
 
                 1 -> hmcDetailListItem.copy(
                     itemSize = 20,
                     textSize = 20,
-                    trophyColor = R.color.silver_trophy,
-                    itemTrophy = R.drawable.ic_trophy
+                    trophy = Trophy.SILVER
                 )
 
                 2 -> hmcDetailListItem.copy(
                     itemSize = 16,
                     textSize = 16,
-                    trophyColor = R.color.bronze_trophy,
-                    itemTrophy = R.drawable.ic_trophy
+                    trophy = Trophy.BRONZE
                 )
 
                 else -> hmcDetailListItem
@@ -122,7 +119,9 @@ data class HMCDetailListItem(
     val itemName: String,
     val value: Int,
     val textSize: Int = 12,
-    val itemTrophy: Int? = null,
     val itemSize: Int = 16,
-    val trophyColor: Int? = null
+    val trophy: Trophy? = null
 )
+
+/** Trophy for the top three items; the UI picks the icon and colour. */
+enum class Trophy { GOLD, SILVER, BRONZE }

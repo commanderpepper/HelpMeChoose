@@ -18,4 +18,3 @@ rootProject.name = "HelpMeChoose"
 
 include(":androidApp")
 include(":shared")
-include(":ui")

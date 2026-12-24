@@ -6,7 +6,6 @@ import commanderpepper.helpmechoose.database.model.HMCListsValues
 import commanderpepper.helpmechoose.database.model.Relation
 import commanderpepper.helpmechoose.ui.FakeHMCListDataSource
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
-import commanderpepper.helpmechoose.ui.R
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -14,14 +13,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-/**
- * Covers the scoring: each pair gives +1 to the preferred item and -1 to the other.
- * Robolectric because the ViewModel reads its route with SavedStateHandle.toRoute(), which uses Bundle.
- */
-@RunWith(RobolectricTestRunner::class)
+/** Covers the scoring: each pair gives +1 to the preferred item and -1 to the other. */
 class HMCDetailViewModelTest {
 
     @get:Rule
@@ -86,12 +79,11 @@ class HMCDetailViewModelTest {
 
         assertEquals(listOf("A", "B", "C", "D"), items.map { it.itemName })
         assertEquals(
-            listOf(R.color.gold_trophy, R.color.silver_trophy, R.color.bronze_trophy),
-            items.take(3).map { it.trophyColor }
+            listOf(Trophy.GOLD, Trophy.SILVER, Trophy.BRONZE),
+            items.take(3).map { it.trophy }
         )
         assertEquals(listOf(24, 20, 16), items.take(3).map { it.textSize })
-        assertNull(items[3].itemTrophy)
-        assertNull(items[3].trophyColor)
+        assertNull(items[3].trophy)
         assertEquals(12, items[3].textSize)
     }
 

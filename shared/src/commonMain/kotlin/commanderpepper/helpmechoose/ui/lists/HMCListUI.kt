@@ -20,10 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import commanderpepper.helpmechoose.ui.R
+import commanderpepper.helpmechoose.resources.Res
+import commanderpepper.helpmechoose.resources.ic_delete
+import commanderpepper.helpmechoose.resources.ic_sort
 import commanderpepper.helpmechoose.uimodel.HMCItem
 
 
@@ -84,12 +86,12 @@ fun HMCListRowUI(
             Spacer(modifier = Modifier.weight(1f))
             Image(
                 modifier = Modifier.clickable { alertDialogIsVisible.value = true },
-                painter = painterResource(id = R.drawable.ic_delete),
+                painter = painterResource(Res.drawable.ic_delete),
                 contentDescription = "Delete HMC List"
             )
             Image(
                 modifier = Modifier.clickable { onSortClick(hmcItem.id) },
-                painter = painterResource(id = R.drawable.ic_sort),
+                painter = painterResource(Res.drawable.ic_sort),
                 colorFilter = ColorFilter.tint(Color.Cyan),
                 contentDescription = "Sort HMC List"
             )

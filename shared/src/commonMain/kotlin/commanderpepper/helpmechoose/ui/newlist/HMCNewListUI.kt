@@ -23,12 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Devices
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import commanderpepper.helpmechoose.ui.R
+import commanderpepper.helpmechoose.resources.Res
+import commanderpepper.helpmechoose.resources.ic_add
+import commanderpepper.helpmechoose.resources.ic_delete
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -91,7 +92,7 @@ fun HMCNewListUI(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             modifier = Modifier.clickable { onItemRemove(item) },
-                            painter = painterResource(id = R.drawable.ic_delete),
+                            painter = painterResource(Res.drawable.ic_delete),
                             contentDescription = "Remove item",
                             colorFilter = ColorFilter.tint(color = Color.Red)
                         )
@@ -174,14 +175,14 @@ fun HMCNewListItemForm(
                     textFieldValue.value = ""
                 },
                 colorFilter = ColorFilter.tint(color = Color.Blue),
-                painter = painterResource(id = R.drawable.ic_add),
+                painter = painterResource(Res.drawable.ic_add),
                 contentDescription = "Add Item"
             )
         }
     )
 }
 
-@Preview(device = Devices.PIXEL_3A)
+@Preview
 @Composable
 fun HMCNewListUIWithoutDataPreview() {
     HMCNewListUI(
@@ -196,7 +197,7 @@ fun HMCNewListUIWithoutDataPreview() {
     )
 }
 
-@Preview(device = Devices.PIXEL_3A)
+@Preview
 @Composable
 fun HMCNewListUIWithDataPreview() {
     HMCNewListUI(

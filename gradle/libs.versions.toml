@@ -4,10 +4,9 @@ room = "2.8.5"
 coroutine = "1.11.0"
 turbine = "1.2.1"
 junit = "4.13.2"
-# 2026.11+ BOMs (Compose 1.13) need compileSdk 37.1; 2026.09.00 is the newest that builds on 37
-composeBom = "2026.09.00"
 koinBom = "4.2.2"
-navigation = "2.10.2"
+# JetBrains' multiplatform builds; on Android they resolve to the matching androidx artifacts
+navigation = "2.10.0"
 lifecycle = "2.11.0"
 serialization = "1.13.0"
 
@@ -41,25 +40,15 @@ junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
 # Turbine
 turbine-turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
-# Robolectric (JVM tests that need Android classes, e.g. SavedStateHandle.toRoute)
-robolectric = { group = "org.robolectric", name = "robolectric", version = "4.18.1" }
-
 # Android X
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version = "1.13.0" }
-androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+
+# Lifecycle and ViewModel (multiplatform)
+lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+lifecycle-viewmodel-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 
 # Serialization (type-safe navigation routes)
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "serialization" }
-
-# Compose (versions come from the BOM)
-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
-compose-animation = { group = "androidx.compose.animation", name = "animation" }
-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
-compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
-compose-ui = { group = "androidx.compose.ui", name = "ui" }
-compose-uitooling = { group = "androidx.compose.ui", name = "ui-tooling" }
-compose-uitooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 
 # Compose Multiplatform (shared module)
 cmp-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "composeMultiplatform" }
@@ -67,20 +56,21 @@ cmp-foundation = { group = "org.jetbrains.compose.foundation", name = "foundatio
 cmp-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "composeMultiplatform" }
 cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "composeMultiplatform" }
 cmp-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
+cmp-uitooling-preview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "composeMultiplatform" }
+cmp-uitooling = { group = "org.jetbrains.compose.ui", name = "ui-tooling", version.ref = "composeMultiplatform" }
 
 # Koin (versions come from the BOM)
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }
 koin-core = { group = "io.insert-koin", name = "koin-core" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
-koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose" }
+koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel" }
 
-# Navigation Component
-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+# Navigation (multiplatform)
+navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 
 [plugins]
 # Android
 android-application = { id = "com.android.application", version.ref = "agp" }
-android-library = { id = "com.android.library", version.ref = "agp" }
 android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 
 # Kotlin (Kotlin itself is built into AGP 9; the Compose plugin version also pins the Kotlin Gradle plugin)

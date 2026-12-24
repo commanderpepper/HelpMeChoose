@@ -18,21 +18,20 @@ You can re-sort a list at any time; new answers replace old ones.
 
 ## Tech stack
 
-- **Kotlin** 2.4 and **Jetpack Compose** with Material 3
-- **Room** for storage, with **KSP**
+- **Kotlin Multiplatform** 2.4 and **Compose Multiplatform** 1.13 with Material 3
+- **Room** (multiplatform) for storage, with **KSP**
 - **Koin** for dependency injection
-- **Navigation Compose** with type-safe routes
+- **Navigation Compose** (multiplatform) with type-safe routes
 - **Coroutines and Flow**: ViewModels expose `StateFlow`, collected with `collectAsStateWithLifecycle`
 - Edge-to-edge UI, targeting Android 16 (API 36); minimum Android 7.0 (API 24)
-- **Tests:** JUnit, kotlinx-coroutines-test, Robolectric, Turbine, and Room DAO tests on the JVM
+- **Tests:** JUnit, kotlinx-coroutines-test and Turbine on the JVM, including the Room DAO tests
 
 ## Modules
 
 | Module | Contents |
 |---|---|
-| `:androidApp` | `MainActivity`, the navigation graph, and Koin setup |
-| `:shared` | Kotlin Multiplatform module (Android and desktop): Room entities, DAO, database, `HMCListDataSource`, and the UI models. The UI is moving here next. |
-| `:ui` | Compose screens, ViewModels, and the navigation routes |
+| `:androidApp` | `MainActivity` and `HMCApplication` (Koin setup) |
+| `:shared` | Kotlin Multiplatform module (Android and desktop): the shared `App()` with its screens, ViewModels and navigation routes, plus Room and `HMCListDataSource` |
 
 ## Building
 
@@ -60,10 +59,7 @@ keyPassword=...
 ## Tests
 
 ```sh
-# ViewModel and scoring tests (JVM, no device needed)
-./gradlew :ui:testDebugUnitTest
-
-# Room DAO tests (JVM with an in-memory database, no device needed)
+# ViewModel, scoring and Room DAO tests (JVM, no device needed)
 ./gradlew :shared:jvmTest
 ```
 

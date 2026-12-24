@@ -11,11 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-/** Robolectric because the ViewModel reads its route with SavedStateHandle.toRoute(), which uses Bundle. */
-@RunWith(RobolectricTestRunner::class)
 class HMCSortViewModelTest {
 
     @get:Rule

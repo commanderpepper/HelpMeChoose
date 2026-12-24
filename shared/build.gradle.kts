@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
 }
@@ -45,12 +46,19 @@ kotlin {
             implementation(libs.cmp.material3)
             implementation(libs.cmp.ui)
             implementation(libs.cmp.resources)
+            implementation(libs.cmp.uitooling.preview)
+
+            implementation(libs.navigation.compose)
+            implementation(libs.kotlinx.serialization.core)
+            implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.lifecycle.viewmodel.compose)
 
             implementation(libs.room.runtime)
             implementation(libs.coroutines.core)
 
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
+            implementation(libs.koin.compose.viewmodel)
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
@@ -71,7 +79,14 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+compose.resources {
+    packageOfResClass = "commanderpepper.helpmechoose.resources"
+}
+
 dependencies {
     add("kspAndroid", libs.room.compiler)
     add("kspJvm", libs.room.compiler)
+
+    // Compose previews in Android Studio
+    "androidRuntimeClasspath"(libs.cmp.uitooling)
 }

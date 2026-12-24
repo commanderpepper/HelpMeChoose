@@ -17,13 +17,22 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import commanderpepper.helpmechoose.resources.Res
+import commanderpepper.helpmechoose.resources.ic_trophy
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+
+private val Trophy.color: Color
+    get() = when (this) {
+        Trophy.GOLD -> Color(0xFFFFD700)
+        Trophy.SILVER -> Color(0xFFC0C0C0)
+        Trophy.BRONZE -> Color(0xFFCD7F32)
+    }
 
 @Composable
 fun HMCDetailUI(
@@ -83,11 +92,11 @@ fun HMCDetailUI(
                                     modifier = Modifier.padding(horizontal = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    if (item.itemTrophy != null && item.trophyColor != null) {
+                                    if (item.trophy != null) {
                                         Image(
                                             modifier = Modifier.size(item.itemSize.dp),
-                                            painter = painterResource(id = item.itemTrophy),
-                                            colorFilter = ColorFilter.tint(color = colorResource(id = item.trophyColor)),
+                                            painter = painterResource(Res.drawable.ic_trophy),
+                                            colorFilter = ColorFilter.tint(color = item.trophy.color),
                                             contentDescription = "Rank"
                                         )
                                     }

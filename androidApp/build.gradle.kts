@@ -63,12 +63,8 @@ android {
 
 dependencies {
     implementation(project(":shared"))
-    implementation(project(":ui"))
 
     implementation(libs.androidx.activity.compose)
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.material3)
-    implementation(libs.navigation.compose)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
