@@ -5,9 +5,16 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 kotlin {
+    compilerOptions {
+        // Room's generated database constructor is an expect/actual object
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "commanderpepper.helpmechoose.shared"
         compileSdk {
@@ -38,6 +45,33 @@ kotlin {
             implementation(libs.cmp.material3)
             implementation(libs.cmp.ui)
             implementation(libs.cmp.resources)
+
+            implementation(libs.room.runtime)
+            implementation(libs.coroutines.core)
+
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
+        }
+        androidMain.dependencies {
+            implementation(libs.koin.android)
+        }
+        jvmMain.dependencies {
+            implementation(libs.sqlite.bundled)
+        }
+        jvmTest.dependencies {
+            implementation(libs.junit.junit)
+            implementation(libs.coroutines.test)
+            implementation(libs.turbine.turbine)
         }
     }
+}
+
+room {
+    // Exported so future schema changes can be checked and migrated
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    add("kspAndroid", libs.room.compiler)
+    add("kspJvm", libs.room.compiler)
 }

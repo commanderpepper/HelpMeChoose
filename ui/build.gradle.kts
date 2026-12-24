@@ -6,7 +6,11 @@ plugins {
 
 android {
     namespace = "commanderpepper.helpmechoose.ui"
-    compileSdk = 37
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         minSdk = 24
@@ -32,8 +36,7 @@ android {
 
 dependencies {
     // Modules
-    implementation(project(":uimodel"))
-    implementation(project(":database"))
+    implementation(project(":shared"))
 
     // Koin
     implementation(platform(libs.koin.bom))

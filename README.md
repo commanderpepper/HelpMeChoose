@@ -24,17 +24,15 @@ You can re-sort a list at any time; new answers replace old ones.
 - **Navigation Compose** with type-safe routes
 - **Coroutines and Flow**: ViewModels expose `StateFlow`, collected with `collectAsStateWithLifecycle`
 - Edge-to-edge UI, targeting Android 16 (API 36); minimum Android 7.0 (API 24)
-- **Tests:** JUnit, kotlinx-coroutines-test, Robolectric, Turbine, and instrumented Room tests
+- **Tests:** JUnit, kotlinx-coroutines-test, Robolectric, Turbine, and Room DAO tests on the JVM
 
 ## Modules
 
 | Module | Contents |
 |---|---|
 | `:androidApp` | `MainActivity`, the navigation graph, and Koin setup |
-| `:shared` | Kotlin Multiplatform module (Android and desktop) that the other modules are moving into |
+| `:shared` | Kotlin Multiplatform module (Android and desktop): Room entities, DAO, database, `HMCListDataSource`, and the UI models. The UI is moving here next. |
 | `:ui` | Compose screens, ViewModels, and the navigation routes |
-| `:database` | Room entities, DAO, database, and `HMCListDataSource` |
-| `:uimodel` | Plain models shared between `:database` and `:ui` |
 
 ## Building
 
@@ -42,7 +40,7 @@ Requirements:
 
 - JDK 17 or newer
 - A recent Android Studio that supports AGP 9.4
-- Android SDK Platform 37
+- Android SDK Platform 37.2
 
 ```sh
 ./gradlew assembleDebug
@@ -65,8 +63,8 @@ keyPassword=...
 # ViewModel and scoring tests (JVM, no device needed)
 ./gradlew :ui:testDebugUnitTest
 
-# Room DAO tests (needs a device or emulator)
-./gradlew :database:connectedDebugAndroidTest
+# Room DAO tests (JVM with an in-memory database, no device needed)
+./gradlew :shared:jvmTest
 ```
 
 ## Privacy

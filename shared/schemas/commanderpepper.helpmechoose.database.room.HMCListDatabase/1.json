@@ -1,0 +1,88 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "7b35e04e6e790ecc104e3e1ff4a90942",
+    "entities": [
+      {
+        "tableName": "HMCListNames",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hmclistid` TEXT NOT NULL, `name` TEXT NOT NULL, PRIMARY KEY(`hmclistid`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "hmclistid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "hmclistid"
+          ]
+        }
+      },
+      {
+        "tableName": "HMCListsValues",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`listid` TEXT NOT NULL, `key1` TEXT NOT NULL, `key2` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`listid`, `key1`, `key2`), FOREIGN KEY(`listid`) REFERENCES `HMCListNames`(`hmclistid`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "listid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key1",
+            "columnName": "key1",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key2",
+            "columnName": "key2",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relation",
+            "columnName": "value",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "listid",
+            "key1",
+            "key2"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "HMCListNames",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "listid"
+            ],
+            "referencedColumns": [
+              "hmclistid"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7b35e04e6e790ecc104e3e1ff4a90942')"
+    ]
+  }
+}

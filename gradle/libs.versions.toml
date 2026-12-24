@@ -26,22 +26,17 @@ android-targetSdk = "36"
 
 [libraries]
 # Room
-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+# SQLite driver for desktop and JVM tests; 2.6.2 is the version Room 2.8.5 is built against
+sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version = "2.6.2" }
 
 # Coroutine
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutine" }
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutine" }
-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutine" }
 
 # JUnit
 junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
-
-# Android X Test
-androidx-test-junit = { group = "androidx.test.ext", name = "junit", version = "1.3.0" }
-androidx-test-runner = { group = "androidx.test", name = "runner", version = "1.7.0" }
 
 # Turbine
 turbine-turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }

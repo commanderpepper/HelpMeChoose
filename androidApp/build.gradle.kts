@@ -63,7 +63,6 @@ android {
 
 dependencies {
     implementation(project(":shared"))
-    implementation(project(":database"))
     implementation(project(":ui"))
 
     implementation(libs.androidx.activity.compose)
