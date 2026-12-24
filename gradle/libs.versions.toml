@@ -33,6 +33,8 @@ sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version =
 # Coroutine
 coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutine" }
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutine" }
+# Dispatchers.Main on desktop
+coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutine" }
 
 # JUnit
 junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -58,6 +60,7 @@ cmp-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "compo
 cmp-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "composeMultiplatform" }
 cmp-uitooling-preview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "composeMultiplatform" }
 cmp-uitooling = { group = "org.jetbrains.compose.ui", name = "ui-tooling", version.ref = "composeMultiplatform" }
+cmp-uitest = { group = "org.jetbrains.compose.ui", name = "ui-test", version.ref = "composeMultiplatform" }
 
 # Koin (versions come from the BOM)
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }

@@ -31,6 +31,7 @@ You can re-sort a list at any time; new answers replace old ones.
 | Module | Contents |
 |---|---|
 | `:androidApp` | `MainActivity` and `HMCApplication` (Koin setup) |
+| `:desktopApp` | Desktop entry point: `main()` starts Koin and shows `App()` in a window |
 | `:shared` | Kotlin Multiplatform module (Android and desktop): the shared `App()` with its screens, ViewModels and navigation routes, plus Room and `HMCListDataSource` |
 
 ## Building
@@ -42,8 +43,14 @@ Requirements:
 - Android SDK Platform 37.2
 
 ```sh
+# Android
 ./gradlew assembleDebug
+
+# Desktop (Windows, macOS or Linux)
+./gradlew :desktopApp:run
 ```
+
+The desktop app keeps its lists in the user's app-data folder: `%APPDATA%\HelpMeChoose` on Windows, `~/Library/Application Support/HelpMeChoose` on macOS, and `~/.local/share/HelpMeChoose` on Linux.
 
 ### Release signing (optional)
 
@@ -61,6 +68,9 @@ keyPassword=...
 ```sh
 # ViewModel, scoring and Room DAO tests (JVM, no device needed)
 ./gradlew :shared:jvmTest
+
+# End-to-end UI test of the desktop app (create, sort, reopen)
+./gradlew :desktopApp:test
 ```
 
 ## Privacy
