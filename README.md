@@ -1,12 +1,16 @@
 # HelpMeChoose
 
-An Android app that ranks a list for you. Add the things you can't decide between, answer "which do you like better?" for each pair, and get a ranked list with points.
+An app for Android and desktop that ranks a list for you. Add the things you can't decide between, answer "which do you like better?" for each pair, and get a ranked list with points.
 
-[Get it on Google Play](https://play.google.com/store/apps/details?id=commanderpepper.helpmechoose)
+[Get it on Google Play](https://play.google.com/store/apps/details?id=commanderpepper.helpmechoose) · Desktop: [build and run it from source](#building) (Windows, macOS, Linux)
 
 | Your lists | New list | Sorting | Results |
 |---|---|---|---|
 | <img src="docs/screenshots/home.png" width="200" alt="Home screen with saved lists"> | <img src="docs/screenshots/newlist.png" width="200" alt="Creating a new list"> | <img src="docs/screenshots/sort.png" width="200" alt="Choosing between two items"> | <img src="docs/screenshots/detail.png" width="200" alt="Ranked results with trophies"> |
+
+The desktop app shares the same screens and code:
+
+<img src="docs/screenshots/desktop.png" width="300" alt="Ranked results in the desktop app">
 
 ## How it works
 
@@ -23,8 +27,9 @@ You can re-sort a list at any time; new answers replace old ones.
 - **Koin** for dependency injection
 - **Navigation Compose** (multiplatform) with type-safe routes
 - **Coroutines and Flow**: ViewModels expose `StateFlow`, collected with `collectAsStateWithLifecycle`
-- Edge-to-edge UI, targeting Android 16 (API 36); minimum Android 7.0 (API 24)
-- **Tests:** JUnit, kotlinx-coroutines-test and Turbine on the JVM, including the Room DAO tests
+- **Android:** edge-to-edge UI, targeting Android 16 (API 36); minimum Android 7.0 (API 24)
+- **Desktop:** Compose for Desktop on the JVM, with SQLite bundled through `sqlite-bundled`
+- **Tests:** JUnit, kotlinx-coroutines-test and Turbine on the JVM, including the Room DAO tests and an end-to-end UI test of the desktop app
 
 ## Modules
 
@@ -39,8 +44,8 @@ You can re-sort a list at any time; new answers replace old ones.
 Requirements:
 
 - JDK 17 or newer
-- A recent Android Studio that supports AGP 9.4
-- Android SDK Platform 37.2
+- Android SDK Platform 37.2, also for desktop-only builds, since `shared` always builds for Android too
+- For Android development: a recent Android Studio that supports AGP 9.4
 
 ```sh
 # Android
@@ -75,4 +80,4 @@ keyPassword=...
 
 ## Privacy
 
-Lists are stored only in a local database on the device, and nothing is shared. See the [privacy policy](privacyPolicy).
+Lists are stored only in a local database on your phone or computer, and nothing is shared. See the [privacy policy](privacyPolicy).
