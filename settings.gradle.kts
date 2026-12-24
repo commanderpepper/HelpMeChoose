@@ -16,7 +16,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "HelpMeChoose"
 
-include(":app")
+include(":androidApp")
+include(":shared")
 include(":database")
 include(":ui")
 include(":uimodel")

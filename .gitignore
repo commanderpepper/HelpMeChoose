@@ -14,4 +14,4 @@ local.properties
 .idea
 .gradle/wrapper
 /keystore.properties
-/app/android.jks
+/androidApp/android.jks

@@ -30,7 +30,8 @@ You can re-sort a list at any time; new answers replace old ones.
 
 | Module | Contents |
 |---|---|
-| `:app` | `MainActivity`, the navigation graph, and Koin setup |
+| `:androidApp` | `MainActivity`, the navigation graph, and Koin setup |
+| `:shared` | Kotlin Multiplatform module (Android and desktop) that the other modules are moving into |
 | `:ui` | Compose screens, ViewModels, and the navigation routes |
 | `:database` | Room entities, DAO, database, and `HMCListDataSource` |
 | `:uimodel` | Plain models shared between `:database` and `:ui` |
