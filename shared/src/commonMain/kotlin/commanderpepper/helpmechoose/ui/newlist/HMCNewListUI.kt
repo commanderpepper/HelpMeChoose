@@ -202,9 +202,10 @@ private fun AddItemRow(
         supportingText = if (isDuplicate) {
             { Text(stringResource(Res.string.already_in_list)) }
         } else null,
-        leadingIcon = {
-            Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
-        },
+        // A hint while the row is empty; once typing starts, the add button on the right takes over
+        leadingIcon = if (text.isEmpty()) {
+            { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) }
+        } else null,
         trailingIcon = if (text.isNotBlank() && !isDuplicate) {
             {
                 IconButton(onClick = onAdd) {
