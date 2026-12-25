@@ -56,7 +56,7 @@ class HMCNewListViewModel(private val createList: CreateListUseCase) : ViewModel
             val result = createList(name = state.name, items = state.allItemTexts)
             _state.update {
                 when (result) {
-                    is CreateListResult.Created -> it.copy(isSaving = false, saved = true)
+                    is CreateListResult.Created -> it.copy(isSaving = false, savedListId = result.listId)
                     // canSave already ran the same checks, so this shouldn't happen
                     is CreateListResult.Invalid -> it.copy(isSaving = false)
                 }
@@ -73,14 +73,15 @@ data class NewListUIState(
     val items: List<NewListItem> = emptyList(),
     val draft: String = "",
     val isSaving: Boolean = false,
-    val saved: Boolean = false
+    /** The new list's id once it's saved, for opening it. */
+    val savedListId: String? = null
 ) {
     internal val allItemTexts: List<String> get() = items.map { it.text } + draft
 
     private val input: NewListInput get() = NewListInput.of(name, allItemTexts)
 
     /** Save is available once the list has a name, at least two items and no repeats. */
-    val canSave: Boolean get() = !isSaving && !saved && findListProblem(input) == null
+    val canSave: Boolean get() = !isSaving && savedListId == null && findListProblem(input) == null
 
     /** Shows the "add at least two" hint. Counts the "Add item" row if something is typed in it. */
     val needsMoreItems: Boolean get() = input.items.size < 2

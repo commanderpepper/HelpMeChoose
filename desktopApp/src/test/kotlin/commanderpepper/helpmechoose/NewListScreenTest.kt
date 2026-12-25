@@ -2,6 +2,7 @@ package commanderpepper.helpmechoose
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -81,8 +82,11 @@ class NewListScreenTest {
         onNodeWithText("Add at least 2 items to compare").assertDoesNotExist()
 
         onNodeWithText("Save").performClick()
-        waitUntilExactlyOneExists(hasText("Drinks"))
-        waitUntilExactlyOneExists(hasText("Help Me Choose"))
+        // Saving opens the new list, in place of New List: Back goes home
+        waitUntilExactlyOneExists(hasText("Sort Drinks"))
+        onNodeWithText("New list").assertDoesNotExist()
+        onNodeWithContentDescription("Back").performClick()
+        waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 
     @Test

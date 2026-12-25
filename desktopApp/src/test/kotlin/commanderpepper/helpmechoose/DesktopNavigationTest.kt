@@ -132,7 +132,10 @@ class DesktopNavigationTest {
         onNodeWithText("New List").performClick()
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithText("Save").performClick()
-        waitUntilExactlyOneExists(hasText("Drinks"))
+        // Saving opens the new list; these tests start from home
+        waitUntilExactlyOneExists(hasText("Sort Drinks"))
+        onNodeWithContentDescription("Back").performClick()
+        waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 
     private fun ComposeUiTest.assertNoNavigationIcon() {

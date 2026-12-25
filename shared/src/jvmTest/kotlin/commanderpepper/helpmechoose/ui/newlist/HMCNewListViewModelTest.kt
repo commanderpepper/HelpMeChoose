@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -111,7 +112,7 @@ class HMCNewListViewModelTest {
         viewModel.setDraft("Juice")
 
         viewModel.save()
-        viewModel.state.first { it.saved }
+        assertEquals("new-id", viewModel.state.first { it.savedListId != null }.savedListId)
 
         assertEquals(listOf(ChoiceList("new-id", "Drinks")), repository.storedLists)
         assertEquals(
@@ -132,7 +133,7 @@ class HMCNewListViewModelTest {
 
         viewModel.save()
 
-        assertFalse(state.saved)
+        assertNull(state.savedListId)
         assertTrue(repository.storedLists.isEmpty())
     }
 }

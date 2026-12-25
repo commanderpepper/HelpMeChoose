@@ -57,12 +57,12 @@ object NewListTags {
 fun HMCNewListUI(
     modifier: Modifier = Modifier,
     viewModel: HMCNewListViewModel = koinViewModel<HMCNewListViewModel>(),
-    onListCreated: () -> Unit
+    onListCreated: (listId: String) -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.saved) {
-        if (state.saved) onListCreated()
+    LaunchedEffect(state.savedListId) {
+        state.savedListId?.let(onListCreated)
     }
 
     HMCNewListUI(

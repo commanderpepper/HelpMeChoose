@@ -90,9 +90,7 @@ class DesktopAppFlowTest {
             fillNewList("Drinks", "Tea", "Coffee", "Juice")
             onNodeWithText("Save").performClick()
 
-            // Back on home: open the list's detail screen, then sort it
-            waitUntilExactlyOneExists(hasText("Drinks"))
-            onNodeWithText("Drinks").performClick()
+            // Saving opens the new list's detail screen: sort it from there
             waitUntilExactlyOneExists(hasText("Sort Drinks"))
             onNodeWithText("Sort Drinks").performClick()
 
