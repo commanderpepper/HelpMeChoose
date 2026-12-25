@@ -12,12 +12,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +34,7 @@ import commanderpepper.helpmechoose.domain.model.Trophy
 import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.neither
 import commanderpepper.helpmechoose.resources.ranking_so_far
+import commanderpepper.helpmechoose.resources.shortcut_key
 import commanderpepper.helpmechoose.resources.which_do_you_like_better
 import commanderpepper.helpmechoose.ui.RankedItemRow
 import org.jetbrains.compose.resources.stringResource
@@ -53,6 +61,7 @@ fun HMCSortListUI(
     hmcSortUIState: HMCSortUIState,
     doneSorting: () -> Unit,
     onButtonClick: (String, String, Answer) -> Unit,
+    showShortcuts: Boolean = sortShortcutsEnabled,
 ) {
     when (hmcSortUIState) {
         HMCSortUIState.Error -> {
@@ -82,11 +91,18 @@ fun HMCSortListUI(
 
         is HMCSortUIState.Success -> {
             val pair = hmcSortUIState.hmcSortUI
-            Column(modifier = modifier.fillMaxSize()) {
+            val onAnswer = { answer: Answer -> onButtonClick(pair.keyOne, pair.keyTwo, answer) }
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .testTag(SortTags.SCREEN)
+                    .sortShortcuts(enabled = showShortcuts, onAnswer = onAnswer)
+            ) {
                 Question(
                     keyOne = pair.keyOne,
                     keyTwo = pair.keyTwo,
-                    onAnswer = { answer -> onButtonClick(pair.keyOne, pair.keyTwo, answer) }
+                    showShortcuts = showShortcuts,
+                    onAnswer = onAnswer
                 )
                 HorizontalDivider(modifier = Modifier.padding(top = 16.dp))
                 LiveRanking(
@@ -98,25 +114,55 @@ fun HMCSortListUI(
     }
 }
 
-/** The pair being asked: "Neither" on top, the two items side by side below it. */
+object SortTags {
+    const val SCREEN = "sort-screen"
+}
+
+/**
+ * The pair being asked: "Neither" on top, the two items side by side below it. With shortcuts on,
+ * hovering a button shows its key.
+ */
 @Composable
-private fun Question(keyOne: String, keyTwo: String, onAnswer: (Answer) -> Unit) {
+private fun Question(keyOne: String, keyTwo: String, showShortcuts: Boolean, onAnswer: (Answer) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(modifier = Modifier.padding(16.dp), text = stringResource(Res.string.which_do_you_like_better))
-        Button(onClick = { onAnswer(Answer.NEITHER) }) {
-            Text(stringResource(Res.string.neither))
+        ShortcutTooltip(key = "3", enabled = showShortcuts) {
+            Button(onClick = { onAnswer(Answer.NEITHER) }) {
+                Text(stringResource(Res.string.neither))
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceAround
         ) {
-            Button(onClick = { onAnswer(Answer.FIRST) }) {
-                Text(keyOne)
+            ShortcutTooltip(key = "1", enabled = showShortcuts) {
+                Button(onClick = { onAnswer(Answer.FIRST) }) {
+                    Text(keyOne)
+                }
             }
-            Button(onClick = { onAnswer(Answer.SECOND) }) {
-                Text(keyTwo)
+            ShortcutTooltip(key = "2", enabled = showShortcuts) {
+                Button(onClick = { onAnswer(Answer.SECOND) }) {
+                    Text(keyTwo)
+                }
             }
         }
+    }
+}
+
+/** Shows "Shortcut: ‹key›" while the pointer is over [content]. Without shortcuts, just [content]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ShortcutTooltip(key: String, enabled: Boolean, content: @Composable () -> Unit) {
+    if (!enabled) {
+        content()
+        return
+    }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(stringResource(Res.string.shortcut_key, key)) } },
+        state = rememberTooltipState()
+    ) {
+        content()
     }
 }
 
