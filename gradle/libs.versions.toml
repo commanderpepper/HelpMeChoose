@@ -8,6 +8,7 @@ koinBom = "4.2.2"
 # JetBrains' multiplatform builds; on Android they resolve to the matching androidx artifacts
 navigation = "2.10.0"
 lifecycle = "2.11.0"
+navigationevent = "1.1.0"
 serialization = "1.13.0"
 
 # plugins
@@ -70,6 +71,7 @@ koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmo
 
 # Navigation (multiplatform)
 navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+navigationevent-compose = { group = "org.jetbrains.androidx.navigationevent", name = "navigationevent-compose", version.ref = "navigationevent" }
 
 [plugins]
 # Android
