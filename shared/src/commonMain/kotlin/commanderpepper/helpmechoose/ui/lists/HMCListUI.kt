@@ -47,16 +47,11 @@ import commanderpepper.helpmechoose.resources.ic_delete
 import commanderpepper.helpmechoose.resources.ic_expand_more
 import commanderpepper.helpmechoose.resources.ic_sort
 import commanderpepper.helpmechoose.resources.no_items_yet
-import commanderpepper.helpmechoose.resources.points
 import commanderpepper.helpmechoose.resources.sort
-import commanderpepper.helpmechoose.ui.TrophyIcon
+import commanderpepper.helpmechoose.ui.RankedItemRow
 import commanderpepper.helpmechoose.ui.home.HMCItem
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-/** Size of the trophies on the cards: all three the same, unlike the detail screen. */
-private val CardTrophySize = 20.dp
 
 @Composable
 fun HMCListUI(
@@ -172,25 +167,7 @@ private fun TopItems(modifier: Modifier = Modifier, items: List<RankedItem>) {
         if (items.isEmpty()) {
             Text(text = stringResource(Res.string.no_items_yet), style = MaterialTheme.typography.bodyMedium)
         }
-        items.forEach { item ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (item.trophy != null) {
-                    TrophyIcon(trophy = item.trophy, modifier = Modifier.size(CardTrophySize))
-                } else {
-                    Spacer(modifier = Modifier.size(CardTrophySize))
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = item.name,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Text(
-                    text = pluralStringResource(Res.plurals.points, item.points, item.points),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        }
+        items.forEach { item -> RankedItemRow(item = item) }
     }
 }
 

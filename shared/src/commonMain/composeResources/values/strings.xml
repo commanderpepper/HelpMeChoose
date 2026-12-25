@@ -28,6 +28,11 @@
     <string name="already_in_list">Already in the list</string>
     <string name="add_at_least_two">Add at least 2 items to compare</string>
 
+    <!-- Sort -->
+    <string name="which_do_you_like_better">Which do you like better?</string>
+    <string name="neither">Neither</string>
+    <string name="ranking_so_far">Ranking so far</string>
+
     <string name="trophy_gold">Gold trophy</string>
     <string name="trophy_silver">Silver trophy</string>
     <string name="trophy_bronze">Bronze trophy</string>

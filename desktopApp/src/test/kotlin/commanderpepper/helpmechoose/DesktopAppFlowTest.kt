@@ -2,7 +2,7 @@ package commanderpepper.helpmechoose
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -96,17 +96,24 @@ class DesktopAppFlowTest {
             // Pairs come in key order (Coffee/Juice, Tea/Coffee, Tea/Juice). Prefer Juice over Coffee,
             // Coffee over Tea and Juice over Tea, giving Juice 2, Coffee 0, Tea -2
             waitUntilExactlyOneExists(hasText("Which do you like better?"))
+            // Every name is also in the live ranking below, so only the buttons (clickable) show the pair
+            fun button(name: String) = hasText(name) and hasClickAction()
             repeat(3) {
                 val pair = listOf("Coffee", "Juice", "Tea").filter { name ->
-                    onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty()
+                    onAllNodes(button(name)).fetchSemanticsNodes().isNotEmpty()
                 }
                 val pick = when (pair) {
                     listOf("Coffee", "Juice") -> "Juice"
                     listOf("Coffee", "Tea") -> "Coffee"
                     else -> "Juice"
                 }
-                onNodeWithText(pick).performClick()
+                onNode(button(pick)).performClick()
                 waitForIdle()
+                if (it == 0) {
+                    // The live ranking moved: Juice won its first pair
+                    onNodeWithText("Ranking so far").assertExists()
+                    onNodeWithText("1 pt").assertExists()
+                }
             }
 
             waitUntilExactlyOneExists(hasText("Juice\t\tpts: 2"))

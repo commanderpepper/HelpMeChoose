@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import commanderpepper.helpmechoose.domain.model.Answer
 import commanderpepper.helpmechoose.domain.model.Comparison
+import commanderpepper.helpmechoose.domain.model.RankedItem
 import commanderpepper.helpmechoose.domain.model.SortMode
+import commanderpepper.helpmechoose.domain.ranking.rankItems
 import commanderpepper.helpmechoose.domain.usecase.AnswerComparisonUseCase
 import commanderpepper.helpmechoose.domain.usecase.GetComparisonsToAskUseCase
 import commanderpepper.helpmechoose.ui.navigation.SortRoute
@@ -18,8 +20,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Asks each pair of a list in turn. The pairs are loaded once when the screen opens, so saving an
- * answer doesn't change what's left to ask.
+ * Asks each pair of a list in turn, with a live ranking below. The pairs are loaded once when the
+ * screen opens, so saving an answer doesn't change what's left to ask.
+ *
+ * The live ranking counts only the answers given in this sort: every item starts on 0 points, even
+ * when re-sorting a list that has older answers saved. Each answer is still saved as it's given.
  */
 class HMCSortViewModel(
     savedStateHandle: SavedStateHandle,
@@ -31,6 +36,8 @@ class HMCSortViewModel(
     private val _hmcSortUIState = MutableStateFlow<HMCSortUIState>(HMCSortUIState.Loading)
     val hmcSortUIState: StateFlow<HMCSortUIState> = _hmcSortUIState.asStateFlow()
 
+    // Every pair of this sort, with this sort's answers filled in as they're given
+    private var pairs: List<Comparison> = emptyList()
     private var remaining: List<Comparison> = emptyList()
     // The latest save; each save waits for the one before it, so answers are written in order
     private var lastSave: Job? = null
@@ -38,7 +45,7 @@ class HMCSortViewModel(
     init {
         viewModelScope.launch {
             // The Sort screen always starts over; RESUME is there for a future "continue sorting"
-            remaining = try {
+            val toAsk = try {
                 getComparisonsToAsk(listId, SortMode.START_OVER)
             } catch (e: CancellationException) {
                 throw e
@@ -46,6 +53,9 @@ class HMCSortViewModel(
                 _hmcSortUIState.value = HMCSortUIState.Error
                 return@launch
             }
+            // Older answers don't count towards this sort's ranking
+            pairs = toAsk.map { it.copy(answer = null) }
+            remaining = toAsk
             showNext()
         }
     }
@@ -59,6 +69,7 @@ class HMCSortViewModel(
         if (current.first != keyOne || current.second != keyTwo) return
 
         remaining = remaining.drop(1)
+        pairs = pairs.map { if (it.first == keyOne && it.second == keyTwo) it.copy(answer = answer) else it }
         val previousSave = lastSave
         val save = viewModelScope.launch {
             previousSave?.join()
@@ -67,6 +78,8 @@ class HMCSortViewModel(
         lastSave = save
 
         if (remaining.isEmpty()) {
+            // The last answer still moves the ranking before the screen closes
+            show(current)
             // Finish only once every answer is saved: leaving the screen ends the ViewModel's saves.
             // Until then the last pair stays on screen, and taps on it are ignored (nothing remains)
             viewModelScope.launch {
@@ -80,11 +93,18 @@ class HMCSortViewModel(
 
     private fun showNext() {
         val next = remaining.firstOrNull()
-        _hmcSortUIState.value = if (next == null) {
-            HMCSortUIState.DoneSorting
+        if (next == null) {
+            _hmcSortUIState.value = HMCSortUIState.DoneSorting
         } else {
-            HMCSortUIState.Success(HMCSortUI(listId = listId, keyOne = next.first, keyTwo = next.second))
+            show(next)
         }
+    }
+
+    private fun show(pair: Comparison) {
+        _hmcSortUIState.value = HMCSortUIState.Success(
+            hmcSortUI = HMCSortUI(listId = listId, keyOne = pair.first, keyTwo = pair.second),
+            ranking = rankItems(pairs)
+        )
     }
 }
 
@@ -94,6 +114,7 @@ sealed class HMCSortUIState(){
     object Loading: HMCSortUIState()
     object Error: HMCSortUIState()
     object DoneSorting: HMCSortUIState()
-    data class Success(val hmcSortUI: HMCSortUI): HMCSortUIState()
 
+    /** The pair to ask, and every item ranked by this sort's answers so far. */
+    data class Success(val hmcSortUI: HMCSortUI, val ranking: List<RankedItem>): HMCSortUIState()
 }
