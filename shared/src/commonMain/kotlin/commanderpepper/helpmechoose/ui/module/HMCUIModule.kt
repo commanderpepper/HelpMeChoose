@@ -9,7 +9,7 @@ import org.koin.dsl.module
 
 /** The ViewModels. Their use cases come from the domain module. */
 val HMCUIModule = module {
-    viewModel { HMCHomeViewModel(observeLists = get(), deleteListUseCase = get()) }
+    viewModel { HMCHomeViewModel(observeRankedLists = get(), deleteListUseCase = get()) }
     viewModel { HMCNewListViewModel(createList = get()) }
     viewModel { HMCDetailViewModel(savedStateHandle = get(), observeRankedList = get()) }
     viewModel {

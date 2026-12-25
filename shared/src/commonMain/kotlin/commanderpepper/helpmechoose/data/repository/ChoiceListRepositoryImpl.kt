@@ -19,6 +19,12 @@ class ChoiceListRepositoryImpl(private val dao: HMCListDAO) : ChoiceListReposito
     override fun observeComparisons(listId: String): Flow<List<Comparison>> =
         dao.getHMCListsValues(listId).map { values -> values.map { it.toDomain() } }
 
+    // groupBy keeps each list's pairs in the DAO's key order
+    override fun observeAllComparisons(): Flow<Map<String, List<Comparison>>> =
+        dao.getAllHMCListsValues().map { values ->
+            values.groupBy(keySelector = { it.id }, valueTransform = { it.toDomain() })
+        }
+
     override suspend fun saveNewList(list: ChoiceList, comparisons: List<Comparison>) {
         dao.insertListWithValues(list.toEntity(), comparisons.map { it.toEntity(list.id) })
     }

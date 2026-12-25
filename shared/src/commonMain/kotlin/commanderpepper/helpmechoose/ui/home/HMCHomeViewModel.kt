@@ -3,7 +3,7 @@ package commanderpepper.helpmechoose.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import commanderpepper.helpmechoose.domain.usecase.DeleteListUseCase
-import commanderpepper.helpmechoose.domain.usecase.ObserveListsUseCase
+import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListsUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -11,12 +11,18 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class HMCHomeViewModel(
-    observeLists: ObserveListsUseCase,
+    observeRankedLists: ObserveRankedListsUseCase,
     private val deleteListUseCase: DeleteListUseCase
 ) : ViewModel() {
-    val hmcItemList: StateFlow<HomeUIState> = observeLists().map { lists ->
-        if (lists.isNotEmpty()) {
-            HomeUIState.Success(lists.map { list -> HMCItem(id = list.id, name = list.name) })
+    val hmcItemList: StateFlow<HomeUIState> = observeRankedLists().map { rankedLists ->
+        if (rankedLists.isNotEmpty()) {
+            HomeUIState.Success(rankedLists.map { ranked ->
+                HMCItem(
+                    id = ranked.list.id,
+                    name = ranked.list.name,
+                    topItems = ranked.items.take(3)
+                )
+            })
         } else {
             HomeUIState.NoData()
         }

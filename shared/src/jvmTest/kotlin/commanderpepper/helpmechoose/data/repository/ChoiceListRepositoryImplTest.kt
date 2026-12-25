@@ -111,6 +111,24 @@ class ChoiceListRepositoryImplTest {
     }
 
     @Test
+    fun allComparisonsAreGroupedByListInFirstThenSecondOrder() = runTest {
+        // Saved out of order on purpose
+        repository.saveNewList(
+            drinks,
+            listOf(Comparison("Tea", "Water", Answer.FIRST), Comparison("Coffee", "Tea", null))
+        )
+        repository.saveNewList(ChoiceList("2", "Snacks"), listOf(Comparison("Chips", "Nuts", Answer.SECOND)))
+
+        assertEquals(
+            mapOf(
+                "1" to listOf(Comparison("Coffee", "Tea", null), Comparison("Tea", "Water", Answer.FIRST)),
+                "2" to listOf(Comparison("Chips", "Nuts", Answer.SECOND))
+            ),
+            repository.observeAllComparisons().first()
+        )
+    }
+
+    @Test
     fun newListIsSavedWhollyOrNotAtAll() = runTest {
         val dao = database.hmcDao()
         // The second row points at a list that doesn't exist, so its foreign key fails partway through

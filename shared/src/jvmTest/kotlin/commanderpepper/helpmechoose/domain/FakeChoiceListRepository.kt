@@ -33,6 +33,11 @@ class FakeChoiceListRepository : ChoiceListRepository {
             current.filter { it.first == listId }.map { it.second }.sortedForRepository()
         }
 
+    override fun observeAllComparisons(): Flow<Map<String, List<Comparison>>> =
+        comparisons.map { current ->
+            current.groupBy({ it.first }, { it.second }).mapValues { (_, pairs) -> pairs.sortedForRepository() }
+        }
+
     override suspend fun saveNewList(list: ChoiceList, comparisons: List<Comparison>) {
         lists.update { current -> current.filterNot { it.id == list.id } + list }
         comparisons.forEach { saveAnswer(list.id, it) }

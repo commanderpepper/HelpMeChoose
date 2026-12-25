@@ -3,4 +3,22 @@
     <string name="app_name">Help Me Choose</string>
     <string name="back">Back</string>
     <string name="close">Close</string>
+
+    <!-- Home list cards -->
+    <string name="expand_list">Expand %1$s</string>
+    <string name="collapse_list">Collapse %1$s</string>
+    <string name="no_items_yet">No items yet</string>
+    <plurals name="points">
+        <item quantity="one">%1$d pt</item>
+        <item quantity="other">%1$d pts</item>
+    </plurals>
+    <string name="delete">Delete</string>
+    <string name="sort">Sort</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_list_title">Delete list</string>
+    <string name="delete_list_message">Do you really want to delete %1$s?</string>
+
+    <string name="trophy_gold">Gold trophy</string>
+    <string name="trophy_silver">Silver trophy</string>
+    <string name="trophy_bronze">Bronze trophy</string>
 </resources>

@@ -54,7 +54,7 @@ data     Room database and DAO, ChoiceListRepositoryImpl, entity ↔ model mappe
 ```
 
 - **`ui`**: each screen has a ViewModel that exposes a `StateFlow` and calls use cases. No ViewModel touches the database.
-- **`domain`**: one use case class per action: observe the lists, observe a ranked list, create a list, get the pairs to ask, answer a pair, delete a list. Scoring (`rankItems`) and list validation live here.
+- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, get the pairs to ask, answer a pair, delete a list. Scoring (`rankItems`) and list validation live here.
 - **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction.
 - **Koin**: `DataModule` (each platform supplies its database), `DomainModule` and `HMCUIModule`. Both apps load all three.
 

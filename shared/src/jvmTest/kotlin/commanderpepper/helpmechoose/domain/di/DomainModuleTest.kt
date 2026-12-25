@@ -6,7 +6,7 @@ import commanderpepper.helpmechoose.domain.usecase.AnswerComparisonUseCase
 import commanderpepper.helpmechoose.domain.usecase.CreateListUseCase
 import commanderpepper.helpmechoose.domain.usecase.DeleteListUseCase
 import commanderpepper.helpmechoose.domain.usecase.GetComparisonsToAskUseCase
-import commanderpepper.helpmechoose.domain.usecase.ObserveListsUseCase
+import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListsUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import org.junit.Test
 import org.koin.dsl.koinApplication
@@ -20,7 +20,7 @@ class DomainModuleTest {
             modules(DomainModule, module { single<ChoiceListRepository> { FakeChoiceListRepository() } })
         }.koin
 
-        koin.get<ObserveListsUseCase>()
+        koin.get<ObserveRankedListsUseCase>()
         koin.get<ObserveRankedListUseCase>()
         koin.get<CreateListUseCase>()
         koin.get<GetComparisonsToAskUseCase>()

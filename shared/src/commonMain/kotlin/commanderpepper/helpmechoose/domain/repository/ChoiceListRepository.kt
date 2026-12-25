@@ -18,6 +18,9 @@ interface ChoiceListRepository {
     /** A list's comparisons, always in the same order: by first item, then second. */
     fun observeComparisons(listId: String): Flow<List<Comparison>>
 
+    /** Every list's comparisons by list id, each list's in the same order as [observeComparisons]. */
+    fun observeAllComparisons(): Flow<Map<String, List<Comparison>>>
+
     /** Saves a new list and all its comparisons in one transaction: all of it or none of it. */
     suspend fun saveNewList(list: ChoiceList, comparisons: List<Comparison>)
 
