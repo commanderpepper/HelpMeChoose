@@ -57,6 +57,8 @@ Requirements:
 
 The desktop app keeps its lists in the user's app-data folder: `%APPDATA%\HelpMeChoose` on Windows, `~/Library/Application Support/HelpMeChoose` on macOS, and `~/.local/share/HelpMeChoose` on Linux.
 
+To go back a screen on desktop, use the arrow or close icon in the top bar, **Esc**, **Alt+Left**, or the mouse's back button.
+
 ### Release signing (optional)
 
 Release builds are signed only if a `keystore.properties` file exists in the project root. It is gitignored. Without it, `assembleRelease` produces an unsigned APK.

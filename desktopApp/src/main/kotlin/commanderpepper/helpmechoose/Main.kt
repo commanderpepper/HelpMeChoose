@@ -1,5 +1,6 @@
 package commanderpepper.helpmechoose
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -26,15 +27,19 @@ fun main() {
     )
 
     application {
+        val backShortcuts = remember { DesktopBackShortcuts() }
         Window(
             onCloseRequest = ::exitApplication,
             title = "Help Me Choose",
             icon = icon,
             // Phone-like proportions: the screens were designed for a narrow, tall window
-            state = rememberWindowState(size = DpSize(480.dp, 800.dp))
+            state = rememberWindowState(size = DpSize(480.dp, 800.dp)),
+            onKeyEvent = backShortcuts::onKeyEvent
         ) {
             window.minimumSize = Dimension(360, 560)
-            App()
+            backShortcuts.Content {
+                App()
+            }
         }
     }
 }

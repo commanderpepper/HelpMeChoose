@@ -27,6 +27,8 @@ dependencies {
     implementation(libs.cmp.foundation)
     implementation(libs.cmp.resources)
     implementation(libs.coroutines.swing)
+    // Lets Alt+Left and the mouse's back button go through the same back handling as Esc
+    implementation(libs.navigationevent.compose)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
