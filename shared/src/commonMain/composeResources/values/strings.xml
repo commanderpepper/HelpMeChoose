@@ -33,6 +33,12 @@
     <string name="neither">Neither</string>
     <string name="ranking_so_far">Ranking so far</string>
 
+    <!-- Detail -->
+    <string name="place_first">1st</string>
+    <string name="place_second">2nd</string>
+    <string name="place_third">3rd</string>
+    <string name="sort_list">Sort %1$s</string>
+
     <string name="trophy_gold">Gold trophy</string>
     <string name="trophy_silver">Silver trophy</string>
     <string name="trophy_bronze">Bronze trophy</string>

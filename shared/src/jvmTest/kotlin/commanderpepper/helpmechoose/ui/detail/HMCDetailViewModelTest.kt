@@ -5,7 +5,7 @@ import commanderpepper.helpmechoose.domain.FakeChoiceListRepository
 import commanderpepper.helpmechoose.domain.model.Answer
 import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
-import commanderpepper.helpmechoose.domain.model.Trophy
+import commanderpepper.helpmechoose.domain.model.Placing
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
 import kotlinx.coroutines.flow.first
@@ -36,7 +36,7 @@ class HMCDetailViewModelTest {
         (hmcDetailUIState.first { it is HMCDetailUIState.Success } as HMCDetailUIState.Success).hmcDetailList
 
     @Test
-    fun `answers move points and items are ranked by score`() = runTest {
+    fun `the top three stand on the podium, one each`() = runTest {
         saveList(
             Comparison("Chips", "Cookies", Answer.FIRST),    // Chips +1, Cookies -1
             Comparison("Chips", "Pretzels", Answer.FIRST),   // Chips +1, Pretzels -1
@@ -46,24 +46,14 @@ class HMCDetailViewModelTest {
         val result = viewModelFor(LIST_ID).successState()
 
         assertEquals("Snacks", result.name)
-        assertEquals(
-            listOf("Chips" to 2, "Pretzels" to 0, "Cookies" to -2),
-            result.items.map { it.itemName to it.value }
-        )
+        assertEquals(Placing(1, 2, listOf("Chips")), result.first)
+        assertEquals(Placing(2, 0, listOf("Pretzels")), result.second)
+        assertEquals(Placing(3, -2, listOf("Cookies")), result.third)
+        assertTrue(result.rest.isEmpty())
     }
 
     @Test
-    fun `neither and unanswered leave items at zero`() = runTest {
-        saveList(Comparison("Chips", "Cookies", Answer.NEITHER), Comparison("Chips", "Pretzels", null))
-
-        val result = viewModelFor(LIST_ID).successState()
-
-        assertTrue(result.items.all { it.value == 0 })
-        assertEquals(setOf("Chips", "Cookies", "Pretzels"), result.items.map { it.itemName }.toSet())
-    }
-
-    @Test
-    fun `top three get gold, silver and bronze trophies and bigger sizes, the rest get none`() = runTest {
+    fun `places after 3rd go in the rest of the list`() = runTest {
         saveList(
             Comparison("A", "B", Answer.FIRST),
             Comparison("A", "C", Answer.FIRST),
@@ -73,16 +63,42 @@ class HMCDetailViewModelTest {
             Comparison("C", "D", Answer.FIRST)
         )
 
-        val items = viewModelFor(LIST_ID).successState().items
+        val result = viewModelFor(LIST_ID).successState()
 
-        assertEquals(listOf("A", "B", "C", "D"), items.map { it.itemName })
-        assertEquals(
-            listOf(Trophy.GOLD, Trophy.SILVER, Trophy.BRONZE),
-            items.take(3).map { it.trophy }
+        assertEquals(listOf("A", "B", "C"), listOfNotNull(result.first, result.second, result.third).flatMap { it.names })
+        assertEquals(listOf(Placing(4, -3, listOf("D"))), result.rest)
+    }
+
+    @Test
+    fun `a tie for first shares the top step and leaves 2nd empty`() = runTest {
+        // A and B both beat C and D; A-B and C-D are "Neither": A 2, B 2, C -2, D -2
+        saveList(
+            Comparison("A", "B", Answer.NEITHER),
+            Comparison("A", "C", Answer.FIRST),
+            Comparison("A", "D", Answer.FIRST),
+            Comparison("B", "C", Answer.FIRST),
+            Comparison("B", "D", Answer.FIRST),
+            Comparison("C", "D", Answer.NEITHER)
         )
-        assertEquals(listOf(24, 20, 16), items.take(3).map { it.textSize })
-        assertNull(items[3].trophy)
-        assertEquals(12, items[3].textSize)
+
+        val result = viewModelFor(LIST_ID).successState()
+
+        assertEquals(setOf("A", "B"), result.first!!.names.toSet())
+        assertNull(result.second)
+        assertEquals(setOf("C", "D"), result.third!!.names.toSet())
+        assertEquals(3, result.third!!.place)
+    }
+
+    @Test
+    fun `an unsorted list puts everyone on the top step`() = runTest {
+        saveList(Comparison("Chips", "Cookies", Answer.NEITHER), Comparison("Chips", "Pretzels", null))
+
+        val result = viewModelFor(LIST_ID).successState()
+
+        assertEquals(setOf("Chips", "Cookies", "Pretzels"), result.first!!.names.toSet())
+        assertEquals(0, result.first!!.points)
+        assertNull(result.second)
+        assertNull(result.third)
     }
 
     @Test

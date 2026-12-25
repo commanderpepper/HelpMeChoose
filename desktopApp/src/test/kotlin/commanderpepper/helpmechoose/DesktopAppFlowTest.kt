@@ -1,6 +1,8 @@
 package commanderpepper.helpmechoose
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +15,7 @@ import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.ui.App
+import commanderpepper.helpmechoose.ui.detail.PodiumTags
 import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -116,9 +119,7 @@ class DesktopAppFlowTest {
                 }
             }
 
-            waitUntilExactlyOneExists(hasText("Juice\t\tpts: 2"))
-            onNodeWithText("Coffee\t\tpts: 0").assertExists()
-            onNodeWithText("Tea\t\tpts: -2").assertExists()
+            assertDrinksPodium()
         }
         stopApp()
 
@@ -128,9 +129,14 @@ class DesktopAppFlowTest {
             setContent { App() }
             waitUntilExactlyOneExists(hasText("Drinks"))
             onNodeWithText("Drinks").performClick()
-            waitUntilExactlyOneExists(hasText("Juice\t\tpts: 2"))
-            onNodeWithText("Coffee\t\tpts: 0").assertExists()
-            onNodeWithText("Tea\t\tpts: -2").assertExists()
+            assertDrinksPodium()
         }
+    }
+
+    // Juice 2, Coffee 0, Tea -2: one item on each podium step
+    private fun ComposeUiTest.assertDrinksPodium() {
+        waitUntilExactlyOneExists(hasTestTag(PodiumTags.step(1)) and hasText("Juice"))
+        onNode(hasTestTag(PodiumTags.step(2)) and hasText("Coffee")).assertExists()
+        onNode(hasTestTag(PodiumTags.step(3)) and hasText("Tea")).assertExists()
     }
 }

@@ -13,5 +13,15 @@ data class RankedList(
     val items: List<RankedItem>
 )
 
+/**
+ * A place in the final standings, shared by every item on the same points. Places are numbered
+ * Olympic style: two items tied for 1st means the next is 3rd, and there's no 2nd.
+ */
+data class Placing(
+    val place: Int,
+    val points: Int,
+    val names: List<String>
+)
+
 /** Trophy for the top three items; the UI picks the icon and colour. */
 enum class Trophy { GOLD, SILVER, BRONZE }
