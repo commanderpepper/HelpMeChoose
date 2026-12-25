@@ -2,21 +2,14 @@ package commanderpepper.helpmechoose.ui.newlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import commanderpepper.helpmechoose.database.HMCListDataSource
-import commanderpepper.helpmechoose.database.model.HMCLists
-import commanderpepper.helpmechoose.database.model.HMCListsValues
-import commanderpepper.helpmechoose.database.model.Relation
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import commanderpepper.helpmechoose.domain.model.ListProblem
+import commanderpepper.helpmechoose.domain.usecase.CreateListResult
+import commanderpepper.helpmechoose.domain.usecase.CreateListUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.uuid.Uuid
 
-class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): ViewModel() {
+class HMCNewListViewModel(private val createList: CreateListUseCase): ViewModel() {
 
     private val _newListUIState: MutableStateFlow<NewListUIState> = MutableStateFlow(NewListUIState())
     val newListUIState: StateFlow<NewListUIState> = _newListUIState
@@ -42,24 +35,13 @@ class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): Vie
     }
 
     fun saveToDB() {
-        if(_newListUIState.value.isValid()){
-            // save
-            viewModelScope.launch {
-                createNewList(listId = Uuid.random().toString(), listName = _newListUIState.value.name, listValues = _newListUIState.value.values)
-                _saveToDbState.emit(SaveToDBStates.Success)
+        viewModelScope.launch {
+            val state = _newListUIState.value
+            val saveState = when (val result = createList(name = state.name, items = state.values)) {
+                is CreateListResult.Created -> SaveToDBStates.Success
+                is CreateListResult.Invalid -> SaveToDBStates.Error(message = result.problem.message())
             }
-        }
-        else {
-            viewModelScope.launch {
-                val message = when {
-                    _newListUIState.value.name.isEmpty() && _newListUIState.value.values.isEmpty() -> "You've got no name for your list and no items either"
-                    _newListUIState.value.name.isEmpty() -> "You've got no name for your list"
-                    _newListUIState.value.values.isEmpty() -> "You've got no items in your list"
-                    _newListUIState.value.values.size <= 1 -> "That's hardly a list"
-                    else -> "The list is not valid"
-                }
-                _saveToDbState.emit(SaveToDBStates.Error(message = message))
-            }
+            _saveToDbState.emit(saveState)
         }
     }
 
@@ -69,21 +51,6 @@ class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): Vie
         }
     }
 
-    private suspend fun createNewList(listId: String, listName: String, listValues: List<String>) = withContext(Dispatchers.IO) {
-        hmcListDataSource.saveHMCList(hmcList = HMCLists(id = listId, name = listName))
-        val allPossiblePairs = mutableListOf<Pair<String, String>>()
-        for(i in 0 until listValues.size - 1){
-            for(j in i + 1 until listValues.size){
-                allPossiblePairs.add(listValues[i] to listValues[j])
-            }
-        }
-        allPossiblePairs.map { (keyOne, keyTwo) ->
-            async {
-                hmcListDataSource.insertValue(HMCListsValues(id = listId, key1 = keyOne, key2 = keyTwo, relation = Relation.EQUAL))
-            }
-        }.awaitAll()
-    }
-
     fun removeItem(item: String) {
         viewModelScope.launch {
             val list = _newListUIState.value.values.toMutableList()
@@ -91,16 +58,19 @@ class HMCNewListViewModel(private val hmcListDataSource: HMCListDataSource): Vie
             _newListUIState.value = _newListUIState.value.copy(values = list)
         }
     }
+
+    private fun ListProblem.message(): String = when (this) {
+        ListProblem.NO_NAME_AND_NO_ITEMS -> "You've got no name for your list and no items either"
+        ListProblem.NO_NAME -> "You've got no name for your list"
+        ListProblem.NO_ITEMS -> "You've got no items in your list"
+        ListProblem.ONLY_ONE_ITEM -> "That's hardly a list"
+    }
 }
 
 data class NewListUIState(
     val name: String = "",
     val values: List<String> = emptyList()
 )
-
-fun NewListUIState.isValid(): Boolean {
-    return name.isNotEmpty() && values.isNotEmpty() && values.size > 1
-}
 
 sealed class SaveToDBStates {
     object NoAction: SaveToDBStates()

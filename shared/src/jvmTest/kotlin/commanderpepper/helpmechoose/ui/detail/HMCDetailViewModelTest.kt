@@ -1,10 +1,12 @@
 package commanderpepper.helpmechoose.ui.detail
 
 import androidx.lifecycle.SavedStateHandle
-import commanderpepper.helpmechoose.database.model.HMCLists
-import commanderpepper.helpmechoose.database.model.HMCListsValues
-import commanderpepper.helpmechoose.database.model.Relation
-import commanderpepper.helpmechoose.ui.FakeHMCListDataSource
+import commanderpepper.helpmechoose.domain.FakeChoiceListRepository
+import commanderpepper.helpmechoose.domain.model.Answer
+import commanderpepper.helpmechoose.domain.model.ChoiceList
+import commanderpepper.helpmechoose.domain.model.Comparison
+import commanderpepper.helpmechoose.domain.model.Trophy
+import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -14,35 +16,31 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Covers the scoring: each pair gives +1 to the preferred item and -1 to the other. */
 class HMCDetailViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val dataSource = FakeHMCListDataSource()
+    private val repository = FakeChoiceListRepository()
 
     private fun viewModelFor(listId: String) = HMCDetailViewModel(
         savedStateHandle = SavedStateHandle(mapOf("listId" to listId)),
-        hmcListDataSource = dataSource
+        observeRankedList = ObserveRankedListUseCase(repository)
     )
 
-    private suspend fun saveList(vararg values: Triple<String, String, Relation>) {
-        dataSource.saveHMCList(HMCLists(id = LIST_ID, name = "Snacks"))
-        values.forEach { (keyOne, keyTwo, relation) ->
-            dataSource.insertValue(HMCListsValues(id = LIST_ID, key1 = keyOne, key2 = keyTwo, relation = relation))
-        }
+    private suspend fun saveList(vararg comparisons: Comparison) {
+        repository.saveNewList(ChoiceList(id = LIST_ID, name = "Snacks"), comparisons.toList())
     }
 
     private suspend fun HMCDetailViewModel.successState(): HMCDetailListUI =
         (hmcDetailUIState.first { it is HMCDetailUIState.Success } as HMCDetailUIState.Success).hmcDetailList
 
     @Test
-    fun `GREATER and LESS move points and items are ranked by score`() = runTest {
+    fun `answers move points and items are ranked by score`() = runTest {
         saveList(
-            Triple("Chips", "Cookies", Relation.GREATER),   // Chips +1, Cookies -1
-            Triple("Chips", "Pretzels", Relation.GREATER),  // Chips +1, Pretzels -1
-            Triple("Cookies", "Pretzels", Relation.LESS)    // Pretzels +1, Cookies -1
+            Comparison("Chips", "Cookies", Answer.FIRST),    // Chips +1, Cookies -1
+            Comparison("Chips", "Pretzels", Answer.FIRST),   // Chips +1, Pretzels -1
+            Comparison("Cookies", "Pretzels", Answer.SECOND) // Pretzels +1, Cookies -1
         )
 
         val result = viewModelFor(LIST_ID).successState()
@@ -55,24 +53,24 @@ class HMCDetailViewModelTest {
     }
 
     @Test
-    fun `EQUAL leaves both items at zero`() = runTest {
-        saveList(Triple("Chips", "Cookies", Relation.EQUAL))
+    fun `neither and unanswered leave items at zero`() = runTest {
+        saveList(Comparison("Chips", "Cookies", Answer.NEITHER), Comparison("Chips", "Pretzels", null))
 
         val result = viewModelFor(LIST_ID).successState()
 
         assertTrue(result.items.all { it.value == 0 })
-        assertEquals(setOf("Chips", "Cookies"), result.items.map { it.itemName }.toSet())
+        assertEquals(setOf("Chips", "Cookies", "Pretzels"), result.items.map { it.itemName }.toSet())
     }
 
     @Test
-    fun `top three get gold, silver and bronze trophies, the rest get none`() = runTest {
+    fun `top three get gold, silver and bronze trophies and bigger sizes, the rest get none`() = runTest {
         saveList(
-            Triple("A", "B", Relation.GREATER),
-            Triple("A", "C", Relation.GREATER),
-            Triple("A", "D", Relation.GREATER),
-            Triple("B", "C", Relation.GREATER),
-            Triple("B", "D", Relation.GREATER),
-            Triple("C", "D", Relation.GREATER)
+            Comparison("A", "B", Answer.FIRST),
+            Comparison("A", "C", Answer.FIRST),
+            Comparison("A", "D", Answer.FIRST),
+            Comparison("B", "C", Answer.FIRST),
+            Comparison("B", "D", Answer.FIRST),
+            Comparison("C", "D", Answer.FIRST)
         )
 
         val items = viewModelFor(LIST_ID).successState().items
@@ -88,8 +86,8 @@ class HMCDetailViewModelTest {
     }
 
     @Test
-    fun `a list with no values shows Error`() = runTest {
-        dataSource.saveHMCList(HMCLists(id = LIST_ID, name = "Empty"))
+    fun `a list with no pairs shows Error`() = runTest {
+        repository.saveNewList(ChoiceList(id = LIST_ID, name = "Empty"), emptyList())
 
         val state = viewModelFor(LIST_ID).hmcDetailUIState.first { it !is HMCDetailUIState.Loading }
 

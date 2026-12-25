@@ -2,23 +2,23 @@ package commanderpepper.helpmechoose.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import commanderpepper.helpmechoose.database.HMCListDataSource
+import commanderpepper.helpmechoose.domain.usecase.DeleteListUseCase
+import commanderpepper.helpmechoose.domain.usecase.ObserveListsUseCase
 import commanderpepper.helpmechoose.uimodel.HMCItem
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class HMCHomeViewModel(private val hmcListDataSource: HMCListDataSource) : ViewModel() {
-    val hmcItemList: StateFlow<HomeUIState> = hmcListDataSource.getHMCLists().map { data ->
-        if (data.isNotEmpty())
-            HomeUIState.Success(data.map { hmcLists ->
-                HMCItem(id = hmcLists.id, name = hmcLists.name)
-            })
-        else {
+class HMCHomeViewModel(
+    observeLists: ObserveListsUseCase,
+    private val deleteListUseCase: DeleteListUseCase
+) : ViewModel() {
+    val hmcItemList: StateFlow<HomeUIState> = observeLists().map { lists ->
+        if (lists.isNotEmpty()) {
+            HomeUIState.Success(lists.map { list -> HMCItem(id = list.id, name = list.name) })
+        } else {
             HomeUIState.NoData()
         }
     }.stateIn(
@@ -28,8 +28,8 @@ class HMCHomeViewModel(private val hmcListDataSource: HMCListDataSource) : ViewM
     )
 
     fun deleteList(listId: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            hmcListDataSource.deleteHMCList(listId)
+        viewModelScope.launch {
+            deleteListUseCase(listId)
         }
     }
 

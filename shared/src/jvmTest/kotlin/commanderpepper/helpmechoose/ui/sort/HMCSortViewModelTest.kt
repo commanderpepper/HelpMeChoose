@@ -1,10 +1,12 @@
 package commanderpepper.helpmechoose.ui.sort
 
 import androidx.lifecycle.SavedStateHandle
-import commanderpepper.helpmechoose.database.model.HMCLists
-import commanderpepper.helpmechoose.database.model.HMCListsValues
-import commanderpepper.helpmechoose.database.model.Relation
-import commanderpepper.helpmechoose.ui.FakeHMCListDataSource
+import commanderpepper.helpmechoose.domain.FakeChoiceListRepository
+import commanderpepper.helpmechoose.domain.model.Answer
+import commanderpepper.helpmechoose.domain.model.ChoiceList
+import commanderpepper.helpmechoose.domain.model.Comparison
+import commanderpepper.helpmechoose.domain.usecase.AnswerComparisonUseCase
+import commanderpepper.helpmechoose.domain.usecase.GetComparisonsToAskUseCase
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -17,18 +19,18 @@ class HMCSortViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val dataSource = FakeHMCListDataSource()
+    private val repository = FakeChoiceListRepository()
 
     private suspend fun createList(vararg items: String) {
-        dataSource.saveHMCList(HMCLists(id = LIST_ID, name = "Snacks"))
-        for (i in items.indices) for (j in i + 1 until items.size) {
-            dataSource.insertValue(HMCListsValues(id = LIST_ID, key1 = items[i], key2 = items[j], relation = Relation.EQUAL))
-        }
+        val pairs = mutableListOf<Comparison>()
+        for (i in items.indices) for (j in i + 1 until items.size) pairs += Comparison(items[i], items[j], null)
+        repository.saveNewList(ChoiceList(id = LIST_ID, name = "Snacks"), pairs)
     }
 
     private fun viewModel() = HMCSortViewModel(
         savedStateHandle = SavedStateHandle(mapOf("listId" to LIST_ID)),
-        hmcListDataSource = dataSource
+        getComparisonsToAsk = GetComparisonsToAskUseCase(repository),
+        answerComparison = AnswerComparisonUseCase(repository)
     )
 
     private fun pair(keyOne: String, keyTwo: String) =
@@ -40,39 +42,67 @@ class HMCSortViewModelTest {
         val viewModel = viewModel()
 
         viewModel.hmcSortUIState.first { it == pair("Chips", "Cookies") }
-        viewModel.setRelationship("Chips", "Cookies", Relation.GREATER)
+        viewModel.answer("Chips", "Cookies", Answer.FIRST)
 
         viewModel.hmcSortUIState.first { it == pair("Chips", "Pretzels") }
-        viewModel.setRelationship("Chips", "Pretzels", Relation.GREATER)
+        viewModel.answer("Chips", "Pretzels", Answer.FIRST)
 
         viewModel.hmcSortUIState.first { it == pair("Cookies", "Pretzels") }
-        viewModel.setRelationship("Cookies", "Pretzels", Relation.LESS)
+        viewModel.answer("Cookies", "Pretzels", Answer.SECOND)
 
         viewModel.hmcSortUIState.first { it == HMCSortUIState.DoneSorting }
     }
 
     @Test
-    fun `answers are saved to the data source`() = runTest {
+    fun `answers are saved`() = runTest {
         createList("Chips", "Cookies")
         val viewModel = viewModel()
         viewModel.hmcSortUIState.first { it == pair("Chips", "Cookies") }
 
-        viewModel.setRelationship("Chips", "Cookies", Relation.LESS)
+        viewModel.answer("Chips", "Cookies", Answer.SECOND)
         viewModel.hmcSortUIState.first { it == HMCSortUIState.DoneSorting }
 
+        assertEquals(listOf(Comparison("Chips", "Cookies", Answer.SECOND)), repository.storedComparisons(LIST_ID))
+    }
+
+    @Test
+    fun `a quick second tap on the same pair is ignored, so no pair is skipped`() = runTest {
+        createList("Chips", "Cookies", "Pretzels")
+        val viewModel = viewModel()
+        viewModel.hmcSortUIState.first { it == pair("Chips", "Cookies") }
+
+        // Two taps on the pair that was on screen, before the screen showed the next one
+        viewModel.answer("Chips", "Cookies", Answer.FIRST)
+        viewModel.answer("Chips", "Cookies", Answer.SECOND)
+
+        // The second tap didn't answer anything: the next pair is still waiting, unanswered
+        assertEquals(pair("Chips", "Pretzels"), viewModel.hmcSortUIState.value)
         assertEquals(
-            listOf(HMCListsValues(id = LIST_ID, key1 = "Chips", key2 = "Cookies", relation = Relation.LESS)),
-            dataSource.storedValues
+            listOf(
+                Comparison("Chips", "Cookies", Answer.FIRST),
+                Comparison("Chips", "Pretzels", null),
+                Comparison("Cookies", "Pretzels", null)
+            ),
+            repository.storedComparisons(LIST_ID)
         )
     }
 
     @Test
-    fun `a list with no pairs finishes immediately`() = runTest {
-        dataSource.saveHMCList(HMCLists(id = LIST_ID, name = "Empty"))
+    fun `sorting again starts over with every pair`() = runTest {
+        createList("Chips", "Cookies")
+        repository.saveAnswer(LIST_ID, Comparison("Chips", "Cookies", Answer.FIRST))
 
         val state = viewModel().hmcSortUIState.first { it != HMCSortUIState.Loading }
 
-        // With no pairs, index 0 == size 0, so the screen goes straight to done
+        assertEquals(pair("Chips", "Cookies"), state)
+    }
+
+    @Test
+    fun `a list with no pairs finishes immediately`() = runTest {
+        repository.saveNewList(ChoiceList(id = LIST_ID, name = "Empty"), emptyList())
+
+        val state = viewModel().hmcSortUIState.first { it != HMCSortUIState.Loading }
+
         assertEquals(HMCSortUIState.DoneSorting, state)
     }
 

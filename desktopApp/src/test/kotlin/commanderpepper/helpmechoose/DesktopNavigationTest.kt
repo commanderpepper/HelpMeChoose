@@ -18,6 +18,7 @@ import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import commanderpepper.helpmechoose.database.module.HMCDatabaseModule
+import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.database.room.HMCListDatabase
 import commanderpepper.helpmechoose.ui.App
 import commanderpepper.helpmechoose.ui.module.HMCUIModule
@@ -49,7 +50,7 @@ class DesktopNavigationTest {
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
         startKoin {
-            modules(HMCUIModule, HMCDatabaseModule, module { single<HMCListDatabase> { database } })
+            modules(HMCUIModule, DomainModule, HMCDatabaseModule, module { single<HMCListDatabase> { database } })
         }
     }
 
