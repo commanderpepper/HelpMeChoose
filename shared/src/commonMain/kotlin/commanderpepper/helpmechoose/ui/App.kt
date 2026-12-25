@@ -9,10 +9,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -26,6 +28,8 @@ import commanderpepper.helpmechoose.resources.back
 import commanderpepper.helpmechoose.resources.close
 import commanderpepper.helpmechoose.resources.ic_arrow_back
 import commanderpepper.helpmechoose.resources.ic_close
+import commanderpepper.helpmechoose.resources.new_list
+import commanderpepper.helpmechoose.resources.save
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUI
 import commanderpepper.helpmechoose.ui.home.HMCHomeUI
 import commanderpepper.helpmechoose.ui.navigation.DetailRoute
@@ -33,12 +37,14 @@ import commanderpepper.helpmechoose.ui.navigation.HomeRoute
 import commanderpepper.helpmechoose.ui.navigation.NewListRoute
 import commanderpepper.helpmechoose.ui.navigation.SortRoute
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListUI
+import commanderpepper.helpmechoose.ui.newlist.HMCNewListViewModel
 import commanderpepper.helpmechoose.ui.sort.HMCSortListUI
 import commanderpepper.helpmechoose.ui.theme.HMCTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * The top bar's navigation icon. Screens you move to get a back arrow; tasks you finish or abandon
@@ -73,7 +79,21 @@ private fun AppContent() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(Res.string.app_name)) },
+                title = {
+                    val isNewList = backStackEntry?.destination?.hasRoute<NewListRoute>() == true
+                    Text(text = stringResource(if (isNewList) Res.string.new_list else Res.string.app_name))
+                },
+                actions = {
+                    val entry = backStackEntry ?: return@TopAppBar
+                    if (entry.destination.hasRoute<NewListRoute>()) {
+                        // Same ViewModel as the New List screen: both are scoped to its back stack entry
+                        val newList = koinViewModel<HMCNewListViewModel>(viewModelStoreOwner = entry)
+                        val state by newList.state.collectAsStateWithLifecycle()
+                        TextButton(onClick = newList::save, enabled = state.canSave) {
+                            Text(text = stringResource(Res.string.save))
+                        }
+                    }
+                },
                 navigationIcon = {
                     val entry = backStackEntry ?: return@TopAppBar
                     val icon = navigationIconFor(entry.destination) ?: return@TopAppBar

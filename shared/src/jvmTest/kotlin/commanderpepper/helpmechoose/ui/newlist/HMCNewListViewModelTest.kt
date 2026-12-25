@@ -8,6 +8,7 @@ import commanderpepper.helpmechoose.ui.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -19,111 +20,119 @@ class HMCNewListViewModelTest {
 
     private val repository = FakeChoiceListRepository()
     private val viewModel = HMCNewListViewModel(CreateListUseCase(repository, newId = { "new-id" }))
+    private val state get() = viewModel.state.value
 
-    @Test
-    fun `name and items are added, empty input is ignored`() {
-        viewModel.addName("Snacks")
-        viewModel.addName("")
-        viewModel.addItem("Chips")
-        viewModel.addItem("")
-        viewModel.addItem("Cookies")
-
-        assertEquals(
-            NewListUIState(name = "Snacks", values = listOf("Chips", "Cookies")),
-            viewModel.newListUIState.value
-        )
+    private fun type(item: String) {
+        viewModel.setDraft(item)
+        viewModel.addDraft()
     }
 
     @Test
-    fun `removing an item drops it from the list`() {
-        viewModel.addItem("Chips")
-        viewModel.addItem("Cookies")
+    fun `adding the draft turns it into an item and clears the row`() {
+        type("Tea")
+        type("  Coffee ")
 
-        viewModel.removeItem("Chips")
-
-        assertEquals(listOf("Cookies"), viewModel.newListUIState.value.values)
+        assertEquals(listOf("Tea", "Coffee"), state.items.map { it.text })
+        assertEquals("", state.draft)
     }
 
     @Test
-    fun `saving with no name and no items explains both`() {
-        viewModel.saveToDB()
+    fun `a blank draft isn't added`() {
+        type("   ")
 
-        assertEquals(
-            SaveToDBStates.Error("You've got no name for your list and no items either"),
-            viewModel.saveToDBStates.value
-        )
+        assertTrue(state.items.isEmpty())
     }
 
     @Test
-    fun `saving items without a name asks for a name`() {
-        viewModel.addItem("Chips")
-        viewModel.addItem("Cookies")
+    fun `a draft that repeats an item is flagged and not added`() {
+        type("Tea")
+        viewModel.setDraft("TEA")
 
-        viewModel.saveToDB()
-
-        assertEquals(
-            SaveToDBStates.Error("You've got no name for your list"),
-            viewModel.saveToDBStates.value
-        )
+        assertTrue(state.draftIsDuplicate)
+        viewModel.addDraft()
+        assertEquals(listOf("Tea"), state.items.map { it.text })
+        assertEquals("TEA", state.draft)
     }
 
     @Test
-    fun `saving a name without items asks for items`() {
-        viewModel.addName("Snacks")
+    fun `items can be edited and removed by id`() {
+        type("Tea")
+        type("Cofee")
+        val (tea, coffee) = state.items
 
-        viewModel.saveToDB()
+        viewModel.updateItem(coffee.id, "Coffee")
+        viewModel.removeItem(tea.id)
 
-        assertEquals(
-            SaveToDBStates.Error("You've got no items in your list"),
-            viewModel.saveToDBStates.value
-        )
+        assertEquals(listOf(NewListItem(coffee.id, "Coffee")), state.items)
     }
 
     @Test
-    fun `saving a single item is rejected`() {
-        viewModel.addName("Snacks")
-        viewModel.addItem("Chips")
+    fun `editing an item into a repeat flags the later one only`() {
+        type("Tea")
+        type("Coffee")
+        val (tea, coffee) = state.items
 
-        viewModel.saveToDB()
+        viewModel.updateItem(coffee.id, "tea")
 
-        assertEquals(SaveToDBStates.Error("That's hardly a list"), viewModel.saveToDBStates.value)
+        assertEquals(setOf(coffee.id), state.duplicateItemIds)
+        assertFalse(tea.id in state.duplicateItemIds)
+        assertFalse(state.canSave)
     }
 
     @Test
-    fun `dismissing an error resets the save state`() {
-        viewModel.saveToDB()
+    fun `save becomes available with a name and two items, counting the draft`() {
+        assertFalse(state.canSave)
+        assertTrue(state.needsMoreItems)
 
-        viewModel.dismissClicked()
+        viewModel.setName("Drinks")
+        type("Tea")
+        assertFalse(state.canSave)
 
-        assertEquals(SaveToDBStates.NoAction, viewModel.saveToDBStates.value)
+        // Typed but not added yet still counts
+        viewModel.setDraft("Coffee")
+        assertTrue(state.canSave)
+        assertFalse(state.needsMoreItems)
     }
 
     @Test
-    fun `saving a valid list stores it with every pair unanswered`() = runTest {
-        viewModel.addName("Snacks")
-        listOf("Chips", "Cookies", "Pretzels").forEach(viewModel::addItem)
+    fun `a blank name keeps save unavailable`() {
+        viewModel.setName("   ")
+        type("Tea")
+        type("Coffee")
 
-        viewModel.saveToDB()
-        viewModel.saveToDBStates.first { it == SaveToDBStates.Success }
+        assertFalse(state.canSave)
+    }
 
-        assertEquals(listOf(ChoiceList("new-id", "Snacks")), repository.storedLists)
+    @Test
+    fun `saving stores the list with the draft included and every pair unanswered`() = runTest {
+        viewModel.setName(" Drinks ")
+        type("Tea")
+        type("Coffee")
+        viewModel.setDraft("Juice")
+
+        viewModel.save()
+        viewModel.state.first { it.saved }
+
+        assertEquals(listOf(ChoiceList("new-id", "Drinks")), repository.storedLists)
         assertEquals(
             listOf(
-                Comparison("Chips", "Cookies", null),
-                Comparison("Chips", "Pretzels", null),
-                Comparison("Cookies", "Pretzels", null)
+                Comparison("Coffee", "Juice", null),
+                Comparison("Tea", "Coffee", null),
+                Comparison("Tea", "Juice", null)
             ),
             repository.storedComparisons("new-id")
         )
+        assertFalse(state.canSave)
     }
 
     @Test
-    fun `an invalid list saves nothing`() = runTest {
-        viewModel.addName("Snacks")
-        viewModel.addItem("Chips")
+    fun `save does nothing while the list isn't valid`() = runTest {
+        viewModel.setName("Drinks")
+        type("Tea")
 
-        viewModel.saveToDB()
+        viewModel.save()
 
+        assertFalse(state.saved)
         assertTrue(repository.storedLists.isEmpty())
     }
 }

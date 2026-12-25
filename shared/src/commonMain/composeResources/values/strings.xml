@@ -18,6 +18,16 @@
     <string name="delete_list_title">Delete list</string>
     <string name="delete_list_message">Do you really want to delete %1$s?</string>
 
+    <!-- New list -->
+    <string name="new_list">New list</string>
+    <string name="save">Save</string>
+    <string name="list_name">List name</string>
+    <string name="items">Items</string>
+    <string name="add_item">Add item</string>
+    <string name="remove_item">Remove %1$s</string>
+    <string name="already_in_list">Already in the list</string>
+    <string name="add_at_least_two">Add at least 2 items to compare</string>
+
     <string name="trophy_gold">Gold trophy</string>
     <string name="trophy_silver">Silver trophy</string>
     <string name="trophy_bronze">Bronze trophy</string>

@@ -61,6 +61,30 @@ class CreateListUseCaseTest {
         assertInvalid(ListProblem.ONLY_ONE_ITEM, name = "Snacks", items = listOf("Chips"))
     }
 
+    @Test
+    fun `the same item twice, ignoring case and spaces`() = runTest {
+        assertInvalid(ListProblem.DUPLICATE_ITEMS, name = "Drinks", items = listOf("Tea", "Coffee", " tea "))
+    }
+
+    @Test
+    fun `name and items are trimmed and blank items dropped before checking and saving`() = runTest {
+        val result = createList("  Snacks ", listOf(" Chips", "", "   ", "Cookies  "))
+
+        assertEquals(CreateListResult.Created("new-id"), result)
+        assertEquals(listOf(ChoiceList("new-id", "Snacks")), repository.storedLists)
+        assertEquals(listOf(Comparison("Chips", "Cookies", null)), repository.storedComparisons("new-id"))
+    }
+
+    @Test
+    fun `a blank name counts as no name`() = runTest {
+        assertInvalid(ListProblem.NO_NAME, name = "   ", items = listOf("Chips", "Cookies"))
+    }
+
+    @Test
+    fun `blank items don't count towards the two needed`() = runTest {
+        assertInvalid(ListProblem.ONLY_ONE_ITEM, name = "Snacks", items = listOf("Chips", " "))
+    }
+
     private suspend fun assertInvalid(problem: ListProblem, name: String, items: List<String>) {
         assertEquals(CreateListResult.Invalid(problem), createList(name, items))
         // Nothing saved

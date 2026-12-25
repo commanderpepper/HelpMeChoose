@@ -4,16 +4,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -133,14 +130,8 @@ class DesktopNavigationTest {
 
     private fun ComposeUiTest.createDrinksList() {
         onNodeWithText("New List").performClick()
-        waitUntilAtLeastOneExists(hasSetTextAction())
-        val fields = onAllNodes(hasSetTextAction())
-        fields[0].performTextInput("Drinks")
-        listOf("Tea", "Coffee").forEach { item ->
-            fields[1].performTextInput(item)
-            onNodeWithContentDescription("Add Item").performClick()
-        }
-        onNodeWithText("Save your new list").performClick()
+        fillNewList("Drinks", "Tea", "Coffee")
+        onNodeWithText("Save").performClick()
         waitUntilExactlyOneExists(hasText("Drinks"))
     }
 

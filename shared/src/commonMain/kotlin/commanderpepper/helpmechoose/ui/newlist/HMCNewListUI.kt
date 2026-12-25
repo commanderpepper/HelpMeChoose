@@ -1,213 +1,256 @@
 package commanderpepper.helpmechoose.ui.newlist
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextField
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import org.jetbrains.compose.resources.painterResource
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import commanderpepper.helpmechoose.resources.Res
+import commanderpepper.helpmechoose.resources.add_at_least_two
+import commanderpepper.helpmechoose.resources.add_item
+import commanderpepper.helpmechoose.resources.already_in_list
 import commanderpepper.helpmechoose.resources.ic_add
-import commanderpepper.helpmechoose.resources.ic_delete
+import commanderpepper.helpmechoose.resources.ic_close
+import commanderpepper.helpmechoose.resources.items
+import commanderpepper.helpmechoose.resources.list_name
+import commanderpepper.helpmechoose.resources.remove_item
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Test tags for the name field and the "Add item" row. */
+object NewListTags {
+    const val NAME = "new-list-name"
+    const val ADD_ITEM = "new-list-add-item"
+}
+
+/**
+ * Making a new list, as a full-screen dialog: the close icon and Save are in the app's top bar
+ * (see App). Items are added inline: type in the "Add item" row and press Enter for the next one.
+ */
 @Composable
 fun HMCNewListUI(
     modifier: Modifier = Modifier,
-    hmcNewListViewModel: HMCNewListViewModel = koinViewModel<HMCNewListViewModel>(),
+    viewModel: HMCNewListViewModel = koinViewModel<HMCNewListViewModel>(),
     onListCreated: () -> Unit
 ) {
-    val newsListUI = hmcNewListViewModel.newListUIState.collectAsStateWithLifecycle()
-    val saveToDbStates = hmcNewListViewModel.saveToDBStates.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.saved) {
+        if (state.saved) onListCreated()
+    }
 
     HMCNewListUI(
         modifier = modifier,
-        data = newsListUI.value,
-        saveToDBStates = saveToDbStates.value,
-        onAddName = hmcNewListViewModel::addName,
-        onAddItem = hmcNewListViewModel::addItem,
-        onSaveClick = hmcNewListViewModel::saveToDB,
-        onErrorDismiss = hmcNewListViewModel::dismissClicked,
-        onItemRemove = hmcNewListViewModel::removeItem,
-        onSuccessfulCreation = onListCreated
+        state = state,
+        onNameChange = viewModel::setName,
+        onDraftChange = viewModel::setDraft,
+        onAddDraft = viewModel::addDraft,
+        onItemChange = viewModel::updateItem,
+        onItemRemove = viewModel::removeItem
     )
 }
 
 @Composable
 fun HMCNewListUI(
     modifier: Modifier = Modifier,
-    data: NewListUIState,
-    saveToDBStates: SaveToDBStates,
-    onAddName: (String) -> Unit,
-    onAddItem: (String) -> Unit,
-    onSaveClick: () -> Unit,
-    onErrorDismiss: () -> Unit,
-    onItemRemove: (String) -> Unit,
-    onSuccessfulCreation: () -> Unit
+    state: NewListUIState,
+    onNameChange: (String) -> Unit,
+    onDraftChange: (String) -> Unit,
+    onAddDraft: () -> Unit,
+    onItemChange: (id: Int, text: String) -> Unit,
+    onItemRemove: (id: Int) -> Unit,
+    focusNameOnStart: Boolean = true
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(
+    val nameFocus = remember { FocusRequester() }
+    if (focusNameOnStart) {
+        LaunchedEffect(Unit) { nameFocus.requestFocus() }
+    }
+    val duplicateIds = state.duplicateItemIds
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedTextField(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            HMCNewListNameForm(
-                modifier = Modifier.fillMaxWidth(),
-                name = data.name,
-                onSaveInput = onAddName
+                .focusRequester(nameFocus)
+                .testTag(NewListTags.NAME),
+            value = state.name,
+            onValueChange = onNameChange,
+            label = { Text(stringResource(Res.string.list_name)) },
+            singleLine = true,
+            // Enter moves on to the items
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next
             )
-            HMCNewListItemForm(
-                modifier = Modifier.fillMaxWidth(),
-                name = data.name,
-                onSaveInput = onAddItem
-            )
-            Text(text = if (data.name.isEmpty()) "Add a new name please" else "List Name: ${data.name}")
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState())
-            ) {
-                data.values.forEach { item ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            modifier = Modifier.clickable { onItemRemove(item) },
-                            painter = painterResource(Res.drawable.ic_delete),
-                            contentDescription = "Remove item",
-                            colorFilter = ColorFilter.tint(color = MaterialTheme.colorScheme.error)
-                        )
-                        Text(text = "•\t$item")
-                    }
-                }
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = stringResource(Res.string.items), style = MaterialTheme.typography.titleSmall)
+
+        state.items.forEach { item ->
+            key(item.id) {
+                ItemRow(
+                    text = item.text,
+                    isDuplicate = item.id in duplicateIds,
+                    onTextChange = { onItemChange(item.id, it) },
+                    onRemove = { onItemRemove(item.id) }
+                )
             }
         }
-        Button(modifier = Modifier
-            .align(alignment = Alignment.BottomEnd)
-            .padding(16.dp),
-            onClick = { onSaveClick() }) {
-            Text(text = "Save your new list")
-        }
-        when (saveToDBStates) {
-            is SaveToDBStates.Error -> {
-                AlertDialog(
-                    onDismissRequest = { onErrorDismiss() },
-                    title = {
-                        Text(text = "What went wrong?")
-                    },
-                    text = {
-                        Text(text = saveToDBStates.message)
-                    },
-                    confirmButton = {
-                        Button(onClick = { onErrorDismiss() }) {
-                            Text(text = "Let's try that again")
-                        }
-                    })
-            }
 
-            SaveToDBStates.NoAction -> {
-                // Do nothing
-            }
+        AddItemRow(
+            text = state.draft,
+            isDuplicate = state.draftIsDuplicate,
+            onTextChange = onDraftChange,
+            onAdd = onAddDraft
+        )
 
-            SaveToDBStates.Success -> {
-                // Navigate once, not on every recomposition
-                LaunchedEffect(Unit) { onSuccessfulCreation() }
-            }
+        if (state.needsMoreItems) {
+            Text(
+                text = stringResource(Res.string.add_at_least_two),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
+/** An item already added: editable in place, with a button to remove it. Enter moves to the next row. */
 @Composable
-fun HMCNewListNameForm(
-    modifier: Modifier = Modifier,
-    name: String,
-    onSaveInput: (String) -> Unit
+private fun ItemRow(
+    text: String,
+    isDuplicate: Boolean,
+    onTextChange: (String) -> Unit,
+    onRemove: () -> Unit
 ) {
-    val textFieldValue = remember { mutableStateOf(name) }
-
-    TextField(
-        modifier = modifier,
-        value = textFieldValue.value,
-        onValueChange = {
-            textFieldValue.value = it
-            onSaveInput(textFieldValue.value)
-        }
-    )
-}
-
-@Composable
-fun HMCNewListItemForm(
-    modifier: Modifier = Modifier,
-    name: String,
-    onSaveInput: (String) -> Unit
-) {
-    val textFieldValue = remember { mutableStateOf(name) }
-
-    TextField(
-        modifier = modifier,
-        value = textFieldValue.value,
-        onValueChange = {
-            textFieldValue.value = it
-        },
+    OutlinedTextField(
+        modifier = Modifier.fillMaxWidth(),
+        value = text,
+        onValueChange = onTextChange,
+        singleLine = true,
+        isError = isDuplicate,
+        supportingText = if (isDuplicate) {
+            { Text(stringResource(Res.string.already_in_list)) }
+        } else null,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Next
+        ),
         trailingIcon = {
-            Image(
-                modifier = Modifier.clickable {
-                    onSaveInput(textFieldValue.value)
-                    textFieldValue.value = ""
-                },
-                colorFilter = ColorFilter.tint(color = MaterialTheme.colorScheme.primary),
-                painter = painterResource(Res.drawable.ic_add),
-                contentDescription = "Add Item"
-            )
+            IconButton(onClick = onRemove) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_close),
+                    contentDescription = stringResource(Res.string.remove_item, text)
+                )
+            }
         }
     )
 }
 
-@Preview
+/**
+ * The empty row at the bottom. Enter (or the add button) turns it into an item and keeps the cursor
+ * here for the next one, so several items can be typed in a row.
+ */
 @Composable
-fun HMCNewListUIWithoutDataPreview() {
-    HMCNewListUI(
-        data = NewListUIState(),
-        saveToDBStates = SaveToDBStates.NoAction,
-        onAddName = { _ -> },
-        onAddItem = { _ -> },
-        onSaveClick = { },
-        onErrorDismiss = { },
-        onItemRemove = { _ -> },
-        onSuccessfulCreation = { }
+private fun AddItemRow(
+    text: String,
+    isDuplicate: Boolean,
+    onTextChange: (String) -> Unit,
+    onAdd: () -> Unit
+) {
+    OutlinedTextField(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(NewListTags.ADD_ITEM),
+        value = text,
+        onValueChange = onTextChange,
+        placeholder = { Text(stringResource(Res.string.add_item)) },
+        singleLine = true,
+        isError = isDuplicate,
+        supportingText = if (isDuplicate) {
+            { Text(stringResource(Res.string.already_in_list)) }
+        } else null,
+        leadingIcon = {
+            Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
+        },
+        trailingIcon = if (text.isNotBlank() && !isDuplicate) {
+            {
+                IconButton(onClick = onAdd) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_add),
+                        contentDescription = stringResource(Res.string.add_item)
+                    )
+                }
+            }
+        } else null,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Next
+        ),
+        keyboardActions = KeyboardActions(onNext = { onAdd() })
     )
 }
 
 @Preview
 @Composable
-fun HMCNewListUIWithDataPreview() {
+fun HMCNewListUIEmptyPreview() {
     HMCNewListUI(
-        data = NewListUIState(name = "Preview", listOf("Pizza", "Cheeseburgers", "Fries")),
-        saveToDBStates = SaveToDBStates.NoAction,
-        onAddName = { _ -> },
-        onAddItem = { _ -> },
-        onSaveClick = { },
-        onErrorDismiss = { },
-        onItemRemove = { _ -> },
-        onSuccessfulCreation = { }
+        state = NewListUIState(),
+        onNameChange = {},
+        onDraftChange = {},
+        onAddDraft = {},
+        onItemChange = { _, _ -> },
+        onItemRemove = {},
+        focusNameOnStart = false
+    )
+}
+
+@Preview
+@Composable
+fun HMCNewListUIWithItemsPreview() {
+    HMCNewListUI(
+        state = NewListUIState(
+            name = "Drinks",
+            items = listOf(NewListItem(0, "Tea"), NewListItem(1, "Coffee"), NewListItem(2, "tea")),
+            draft = "Ju"
+        ),
+        onNameChange = {},
+        onDraftChange = {},
+        onAddDraft = {},
+        onItemChange = { _, _ -> },
+        onItemRemove = {},
+        focusNameOnStart = false
     )
 }

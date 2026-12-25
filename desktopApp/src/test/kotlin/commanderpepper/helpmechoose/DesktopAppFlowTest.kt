@@ -1,15 +1,11 @@
 package commanderpepper.helpmechoose
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -88,15 +84,8 @@ class DesktopAppFlowTest {
             waitUntilExactlyOneExists(hasText("Add a list!"))
             onNodeWithText("New List").performClick()
 
-            // First field is the list name, second is the item field with the + icon
-            waitUntilAtLeastOneExists(hasSetTextAction())
-            val fields = onAllNodes(hasSetTextAction())
-            fields[0].performTextInput("Drinks")
-            listOf("Tea", "Coffee", "Juice").forEach { item ->
-                fields[1].performTextInput(item)
-                onNodeWithContentDescription("Add Item").performClick()
-            }
-            onNodeWithText("Save your new list").performClick()
+            fillNewList("Drinks", "Tea", "Coffee", "Juice")
+            onNodeWithText("Save").performClick()
 
             // Back on home: open the list's detail screen, then sort it
             waitUntilExactlyOneExists(hasText("Drinks"))
