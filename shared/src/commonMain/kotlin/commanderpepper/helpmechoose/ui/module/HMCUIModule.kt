@@ -7,9 +7,12 @@ import commanderpepper.helpmechoose.ui.sort.HMCSortViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
+/** The ViewModels. Their use cases come from the domain module. */
 val HMCUIModule = module {
-    viewModel { HMCHomeViewModel(hmcListDataSource = get()) }
-    viewModel { HMCNewListViewModel(hmcListDataSource = get()) }
-    viewModel { HMCDetailViewModel(savedStateHandle = get(), hmcListDataSource = get()) }
-    viewModel { HMCSortViewModel(savedStateHandle = get(), hmcListDataSource = get()) }
+    viewModel { HMCHomeViewModel(observeLists = get(), deleteListUseCase = get()) }
+    viewModel { HMCNewListViewModel(createList = get()) }
+    viewModel { HMCDetailViewModel(savedStateHandle = get(), observeRankedList = get()) }
+    viewModel {
+        HMCSortViewModel(savedStateHandle = get(), getComparisonsToAsk = get(), answerComparison = get())
+    }
 }

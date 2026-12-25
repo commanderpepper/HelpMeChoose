@@ -4,54 +4,86 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import commanderpepper.helpmechoose.domain.model.Answer
+import commanderpepper.helpmechoose.domain.model.Comparison
+import commanderpepper.helpmechoose.domain.model.SortMode
+import commanderpepper.helpmechoose.domain.usecase.AnswerComparisonUseCase
+import commanderpepper.helpmechoose.domain.usecase.GetComparisonsToAskUseCase
 import commanderpepper.helpmechoose.ui.navigation.SortRoute
-import commanderpepper.helpmechoose.database.HMCListDataSource
-import commanderpepper.helpmechoose.database.model.HMCListsValues
-import commanderpepper.helpmechoose.database.model.Relation
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
+/**
+ * Asks each pair of a list in turn. The pairs are loaded once when the screen opens, so saving an
+ * answer doesn't change what's left to ask.
+ */
 class HMCSortViewModel(
-    private val savedStateHandle: SavedStateHandle,
-    private val hmcListDataSource: HMCListDataSource
+    savedStateHandle: SavedStateHandle,
+    private val getComparisonsToAsk: GetComparisonsToAskUseCase,
+    private val answerComparison: AnswerComparisonUseCase
 ): ViewModel() {
     private val listId: String = savedStateHandle.toRoute<SortRoute>().listId
-    private val hmcListValues = hmcListDataSource.getHMCListsValues(listId)
-    private var indexToPresent = MutableStateFlow(0)
 
-    val hmcSortUIState : StateFlow<HMCSortUIState> = hmcListValues.combine(indexToPresent){ hmcListValues,  index ->
-        if(hmcListValues.isNotEmpty() && index < hmcListValues.size){
-            val hmcListItem = hmcListValues[index]
-            HMCSortUIState.Success(hmcSortUI = HMCSortUI(listId = listId, keyOne = hmcListItem.key1, keyTwo = hmcListItem.key2))
-        }
-        else if(index == hmcListValues.size){
-            HMCSortUIState.DoneSorting
-        }
-        else {
-            HMCSortUIState.Error
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), HMCSortUIState.Loading)
+    private val _hmcSortUIState = MutableStateFlow<HMCSortUIState>(HMCSortUIState.Loading)
+    val hmcSortUIState: StateFlow<HMCSortUIState> = _hmcSortUIState.asStateFlow()
 
-    fun setRelationship(keyOne: String, keyTwo: String, relation: Relation){
-        viewModelScope.launch(Dispatchers.IO) {
-            hmcListDataSource.insertValue(
-                HMCListsValues(
-                    id = listId,
-                    key1 = keyOne,
-                    key2 = keyTwo,
-                    relation = relation
-                )
-            )
-            withContext(Dispatchers.Main){
-                indexToPresent.value = indexToPresent.value + 1
+    private var remaining: List<Comparison> = emptyList()
+    // The latest save; each save waits for the one before it, so answers are written in order
+    private var lastSave: Job? = null
+
+    init {
+        viewModelScope.launch {
+            // The Sort screen always starts over; RESUME is there for a future "continue sorting"
+            remaining = try {
+                getComparisonsToAsk(listId, SortMode.START_OVER)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _hmcSortUIState.value = HMCSortUIState.Error
+                return@launch
             }
+            showNext()
+        }
+    }
+
+    /**
+     * Answers the pair [keyOne]/[keyTwo]. Ignored unless that pair is the one on screen, so a quick
+     * second tap can't answer the next pair or skip one.
+     */
+    fun answer(keyOne: String, keyTwo: String, answer: Answer) {
+        val current = remaining.firstOrNull() ?: return
+        if (current.first != keyOne || current.second != keyTwo) return
+
+        remaining = remaining.drop(1)
+        val previousSave = lastSave
+        val save = viewModelScope.launch {
+            previousSave?.join()
+            answerComparison(listId, current, answer)
+        }
+        lastSave = save
+
+        if (remaining.isEmpty()) {
+            // Finish only once every answer is saved: leaving the screen ends the ViewModel's saves.
+            // Until then the last pair stays on screen, and taps on it are ignored (nothing remains)
+            viewModelScope.launch {
+                save.join()
+                _hmcSortUIState.value = HMCSortUIState.DoneSorting
+            }
+        } else {
+            showNext()
+        }
+    }
+
+    private fun showNext() {
+        val next = remaining.firstOrNull()
+        _hmcSortUIState.value = if (next == null) {
+            HMCSortUIState.DoneSorting
+        } else {
+            HMCSortUIState.Success(HMCSortUI(listId = listId, keyOne = next.first, keyTwo = next.second))
         }
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import commanderpepper.helpmechoose.resources.Res
+import commanderpepper.helpmechoose.domain.model.Trophy
 import commanderpepper.helpmechoose.resources.ic_trophy
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel

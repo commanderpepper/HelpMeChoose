@@ -1,7 +1,9 @@
 package commanderpepper.helpmechoose.ui.newlist
 
-import commanderpepper.helpmechoose.database.model.Relation
-import commanderpepper.helpmechoose.ui.FakeHMCListDataSource
+import commanderpepper.helpmechoose.domain.FakeChoiceListRepository
+import commanderpepper.helpmechoose.domain.model.ChoiceList
+import commanderpepper.helpmechoose.domain.model.Comparison
+import commanderpepper.helpmechoose.domain.usecase.CreateListUseCase
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -15,8 +17,8 @@ class HMCNewListViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val dataSource = FakeHMCListDataSource()
-    private val viewModel = HMCNewListViewModel(dataSource)
+    private val repository = FakeChoiceListRepository()
+    private val viewModel = HMCNewListViewModel(CreateListUseCase(repository, newId = { "new-id" }))
 
     @Test
     fun `name and items are added, empty input is ignored`() {
@@ -97,22 +99,31 @@ class HMCNewListViewModelTest {
     }
 
     @Test
-    fun `saving a valid list stores it with every pair set to EQUAL`() = runTest {
+    fun `saving a valid list stores it with every pair unanswered`() = runTest {
         viewModel.addName("Snacks")
         listOf("Chips", "Cookies", "Pretzels").forEach(viewModel::addItem)
 
         viewModel.saveToDB()
         viewModel.saveToDBStates.first { it == SaveToDBStates.Success }
 
-        val savedList = dataSource.storedLists.single()
-        assertEquals("Snacks", savedList.name)
-
-        val pairs = dataSource.storedValues.map { it.key1 to it.key2 }.toSet()
+        assertEquals(listOf(ChoiceList("new-id", "Snacks")), repository.storedLists)
         assertEquals(
-            setOf("Chips" to "Cookies", "Chips" to "Pretzels", "Cookies" to "Pretzels"),
-            pairs
+            listOf(
+                Comparison("Chips", "Cookies", null),
+                Comparison("Chips", "Pretzels", null),
+                Comparison("Cookies", "Pretzels", null)
+            ),
+            repository.storedComparisons("new-id")
         )
-        assertTrue(dataSource.storedValues.all { it.id == savedList.id })
-        assertTrue(dataSource.storedValues.all { it.relation == Relation.EQUAL })
+    }
+
+    @Test
+    fun `an invalid list saves nothing`() = runTest {
+        viewModel.addName("Snacks")
+        viewModel.addItem("Chips")
+
+        viewModel.saveToDB()
+
+        assertTrue(repository.storedLists.isEmpty())
     }
 }

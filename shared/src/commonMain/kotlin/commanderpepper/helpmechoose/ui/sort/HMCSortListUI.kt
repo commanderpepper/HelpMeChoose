@@ -17,7 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import commanderpepper.helpmechoose.database.model.Relation
+import commanderpepper.helpmechoose.domain.model.Answer
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -31,7 +31,7 @@ fun HMCSortListUI(
         modifier = modifier,
         hmcSortUIState = hmcSortUIState.value,
         doneSorting = doneSorting,
-        onButtonClick = hmcSortViewModel::setRelationship
+        onButtonClick = hmcSortViewModel::answer
     )
 }
 
@@ -40,7 +40,7 @@ fun HMCSortListUI(
     modifier: Modifier = Modifier,
     hmcSortUIState: HMCSortUIState,
     doneSorting: () -> Unit,
-    onButtonClick: (String, String, Relation) -> Unit,
+    onButtonClick: (String, String, Answer) -> Unit,
 ) {
     when (hmcSortUIState) {
         HMCSortUIState.Error -> {
@@ -79,7 +79,7 @@ fun HMCSortListUI(
                         onButtonClick(
                             hmcSortUIState.hmcSortUI.keyOne,
                             hmcSortUIState.hmcSortUI.keyTwo,
-                            Relation.EQUAL
+                            Answer.NEITHER
                         )
                     }) {
                         Text("Neither")
@@ -93,7 +93,7 @@ fun HMCSortListUI(
                         onButtonClick(
                             hmcSortUIState.hmcSortUI.keyOne,
                             hmcSortUIState.hmcSortUI.keyTwo,
-                            Relation.GREATER
+                            Answer.FIRST
                         )
                     }) {
                         Text(hmcSortUIState.hmcSortUI.keyOne)
@@ -102,7 +102,7 @@ fun HMCSortListUI(
                         onButtonClick(
                             hmcSortUIState.hmcSortUI.keyOne,
                             hmcSortUIState.hmcSortUI.keyTwo,
-                            Relation.LESS
+                            Answer.SECOND
                         )
                     }) {
                         Text(hmcSortUIState.hmcSortUI.keyTwo)

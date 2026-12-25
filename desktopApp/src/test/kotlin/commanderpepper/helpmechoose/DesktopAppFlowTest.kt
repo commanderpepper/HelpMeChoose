@@ -13,8 +13,9 @@ import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.database.module.HMCDatabaseModule
-import commanderpepper.helpmechoose.database.room.HMCListDatabase
+import commanderpepper.helpmechoose.data.di.DataModule
+import commanderpepper.helpmechoose.domain.di.DomainModule
+import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.ui.App
 import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,7 @@ class DesktopAppFlowTest {
         database = db
         startKoin {
             // The last module wins, so the test database replaces the app-data one
-            modules(HMCUIModule, HMCDatabaseModule, module { single<HMCListDatabase> { db } })
+            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { db } })
         }
     }
 
