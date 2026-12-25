@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,7 +50,7 @@ fun HMCDetailUI(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    BasicText(text = "Something went wrong")
+                    Text(text = "Something went wrong")
                 }
             }
 
@@ -66,7 +66,7 @@ fun HMCDetailUI(
 
             is HMCDetailUIState.Success -> {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    BasicText(
+                    Text(
                         style = TextStyle(fontSize = 30.sp),
                         text = hmcDetailUIState.hmcDetailList.name
                     )
@@ -86,7 +86,7 @@ fun HMCDetailUI(
                                             modifier = Modifier.size(item.itemSize.dp)
                                         )
                                     }
-                                    BasicText(
+                                    Text(
                                         style = TextStyle(fontSize = item.textSize.sp),
                                         text = "${item.itemName}\t\tpts: ${item.value}"
                                     )
@@ -100,7 +100,7 @@ fun HMCDetailUI(
                         .padding(16.dp)
                         .align(Alignment.BottomEnd),
                     onClick = { onSortClick(hmcDetailUIState.hmcDetailList.id) }) {
-                    BasicText(text = "Sort ${hmcDetailUIState.hmcDetailList.name}")
+                    Text(text = "Sort ${hmcDetailUIState.hmcDetailList.name}")
                 }
             }
         }

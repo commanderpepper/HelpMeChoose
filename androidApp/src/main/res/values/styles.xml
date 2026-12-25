@@ -1,12 +1,11 @@
 <resources>
 
     <!-- Base application theme. A platform theme, so the app doesn't need AppCompat.
-         No action bar: the top bar is drawn in Compose so it can handle edge-to-edge insets. -->
+         No action bar: the top bar is drawn in Compose so it can handle edge-to-edge insets.
+         The colours come from the Compose theme; the window background only matches it so
+         launching doesn't flash a different colour. Dark mode is in values-night. -->
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- Customize your theme here. -->
-        <item name="android:colorPrimary">@color/colorPrimary</item>
-        <item name="android:colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="android:colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@color/windowBackground</item>
     </style>
 
 </resources>

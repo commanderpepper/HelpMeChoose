@@ -23,6 +23,7 @@ You can re-sort a list at any time; new answers replace old ones.
 ## Tech stack
 
 - **Kotlin Multiplatform** 2.4 and **Compose Multiplatform** 1.13 with Material 3
+- **Theming:** follows the device's light or dark mode. On Android 12 and later it uses the device's colours (Material You); elsewhere, the app's own gold and green palette (`ui/theme`)
 - **Room** (multiplatform) for storage, with **KSP**
 - **Koin** for dependency injection
 - **Navigation Compose** (multiplatform) with type-safe routes

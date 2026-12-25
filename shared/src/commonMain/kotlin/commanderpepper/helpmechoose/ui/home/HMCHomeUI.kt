@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -62,7 +62,7 @@ fun HMCHomeUI(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    BasicText(text = "Add a list!")
+                    Text(text = "Add a list!")
                 }
             }
             is HomeUIState.Success -> {
@@ -72,7 +72,7 @@ fun HMCHomeUI(
         Button(
             modifier = Modifier.align(alignment = Alignment.BottomEnd),
             onClick = onAddClick){
-            BasicText(text = "New List")
+            Text(text = "New List")
         }
     }
 

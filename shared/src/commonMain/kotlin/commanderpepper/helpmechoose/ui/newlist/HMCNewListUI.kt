@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
+import androidx.compose.material3.Text
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -82,7 +82,7 @@ fun HMCNewListUI(
                 name = data.name,
                 onSaveInput = onAddItem
             )
-            BasicText(text = if (data.name.isEmpty()) "Add a new name please" else "List Name: ${data.name}")
+            Text(text = if (data.name.isEmpty()) "Add a new name please" else "List Name: ${data.name}")
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -94,9 +94,9 @@ fun HMCNewListUI(
                             modifier = Modifier.clickable { onItemRemove(item) },
                             painter = painterResource(Res.drawable.ic_delete),
                             contentDescription = "Remove item",
-                            colorFilter = ColorFilter.tint(color = Color.Red)
+                            colorFilter = ColorFilter.tint(color = MaterialTheme.colorScheme.error)
                         )
-                        BasicText(text = "•\t$item")
+                        Text(text = "•\t$item")
                     }
                 }
             }
@@ -105,21 +105,21 @@ fun HMCNewListUI(
             .align(alignment = Alignment.BottomEnd)
             .padding(16.dp),
             onClick = { onSaveClick() }) {
-            BasicText(text = "Save your new list")
+            Text(text = "Save your new list")
         }
         when (saveToDBStates) {
             is SaveToDBStates.Error -> {
                 AlertDialog(
                     onDismissRequest = { onErrorDismiss() },
                     title = {
-                        BasicText(text = "What went wrong?")
+                        Text(text = "What went wrong?")
                     },
                     text = {
-                        BasicText(text = saveToDBStates.message)
+                        Text(text = saveToDBStates.message)
                     },
                     confirmButton = {
                         Button(onClick = { onErrorDismiss() }) {
-                            BasicText(text = "Let's try that again")
+                            Text(text = "Let's try that again")
                         }
                     })
             }
@@ -174,7 +174,7 @@ fun HMCNewListItemForm(
                     onSaveInput(textFieldValue.value)
                     textFieldValue.value = ""
                 },
-                colorFilter = ColorFilter.tint(color = Color.Blue),
+                colorFilter = ColorFilter.tint(color = MaterialTheme.colorScheme.primary),
                 painter = painterResource(Res.drawable.ic_add),
                 contentDescription = "Add Item"
             )

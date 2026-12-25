@@ -35,6 +35,8 @@ dependencies {
 
     testImplementation(libs.junit.junit)
     testImplementation(libs.cmp.uitest)
+    // ThemeTest reads the colour scheme HMCTheme provides
+    testImplementation(libs.cmp.material3)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.room.runtime)
     testImplementation(libs.sqlite.bundled)
