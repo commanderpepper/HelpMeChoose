@@ -27,10 +27,16 @@ data class HMCListsValues(@ColumnInfo(name = "listid") val id: String = "",
                           @ColumnInfo(name = "key2") val key2: String = "",
                           @ColumnInfo(name = "value") val relation: Relation)
 
+/**
+ * How a pair was answered: [GREATER] means key1 was preferred, [LESS] key2, [EQUAL] neither.
+ * [UNANSWERED] marks a pair not answered yet. Older versions stored unanswered pairs as [EQUAL],
+ * and read any value they don't know as [EQUAL], so this needs no migration either way.
+ */
 enum class Relation(val value: String) {
     GREATER("greater"),
     LESS("less"),
-    EQUAL("equal");
+    EQUAL("equal"),
+    UNANSWERED("unanswered");
 }
 
 class RelationConverter{
@@ -45,6 +51,7 @@ class RelationConverter{
             Relation.GREATER.value -> Relation.GREATER
             Relation.LESS.value -> Relation.LESS
             Relation.EQUAL.value -> Relation.EQUAL
+            Relation.UNANSWERED.value -> Relation.UNANSWERED
             else -> Relation.EQUAL
         }
     }

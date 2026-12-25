@@ -61,7 +61,7 @@ class HMCDetailViewModel(
                     pointsKeyTwo += 1
                 }
 
-                Relation.EQUAL -> {
+                Relation.EQUAL, Relation.UNANSWERED -> {
                     // No change in points
                 }
             }

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import commanderpepper.helpmechoose.database.model.HMCLists
 import commanderpepper.helpmechoose.database.model.HMCListsValues
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,21 @@ interface HMCListDAO {
      */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertValue(hmclistsvalues: HMCListsValues)
+
+    /**
+     * Insert several HMC List Value rows into HMCListsValues
+     */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertValues(hmclistsvalues: List<HMCListsValues>)
+
+    /**
+     * Insert a HMC List and its value rows in one transaction: either all of it is saved or none of it
+     */
+    @Transaction
+    suspend fun insertListWithValues(hmcList: HMCLists, hmclistsvalues: List<HMCListsValues>) {
+        insertList(hmcList)
+        insertValues(hmclistsvalues)
+    }
 
     /**
      * Retrieve all HMC Lists Value pairs that match the id given
