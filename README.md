@@ -37,7 +37,26 @@ You can re-sort a list at any time; new answers replace old ones.
 |---|---|
 | `:androidApp` | `MainActivity` and `HMCApplication` (Koin setup) |
 | `:desktopApp` | Desktop entry point: `main()` starts Koin and shows `App()` in a window |
-| `:shared` | Kotlin Multiplatform module (Android and desktop): the shared `App()` with its screens, ViewModels and navigation routes, plus Room and `HMCListDataSource` |
+| `:shared` | Kotlin Multiplatform module (Android and desktop): the shared `App()` and everything below it, in three layers (see [Architecture](#architecture)) |
+
+## Architecture
+
+`shared` follows Android's [recommended app architecture](https://developer.android.com/topic/architecture), with UI, domain and data layers. Each layer only knows about the one below it.
+
+```
+ui       Compose screens and ViewModels
+  │      calls use cases, sees only domain models
+  ▼
+domain   models (ChoiceList, Comparison, RankedList), use cases, scoring,
+  ▲      and the ChoiceListRepository interface. Plain Kotlin, no Room.
+  │      implements the repository interface
+data     Room database and DAO, ChoiceListRepositoryImpl, entity ↔ model mappers
+```
+
+- **`ui`**: each screen has a ViewModel that exposes a `StateFlow` and calls use cases. No ViewModel touches the database.
+- **`domain`**: one use case class per action: observe the lists, observe a ranked list, create a list, get the pairs to ask, answer a pair, delete a list. Scoring (`rankItems`) and list validation live here.
+- **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction.
+- **Koin**: `DataModule` (each platform supplies its database), `DomainModule` and `HMCUIModule`. Both apps load all three.
 
 ## Building
 
@@ -73,7 +92,7 @@ keyPassword=...
 ## Tests
 
 ```sh
-# ViewModel, scoring and Room DAO tests (JVM, no device needed)
+# ViewModel, use case, scoring, repository and Room DAO tests (JVM, no device needed)
 ./gradlew :shared:jvmTest
 
 # End-to-end UI test of the desktop app (create, sort, reopen)
