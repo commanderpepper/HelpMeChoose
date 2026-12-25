@@ -1,6 +1,6 @@
 package commanderpepper.helpmechoose.data.repository
 
-import commanderpepper.helpmechoose.database.room.HMCListDAO
+import commanderpepper.helpmechoose.data.local.HMCListDAO
 import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
 import commanderpepper.helpmechoose.domain.repository.ChoiceListRepository

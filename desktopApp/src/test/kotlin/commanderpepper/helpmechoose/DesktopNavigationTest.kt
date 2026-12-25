@@ -17,9 +17,9 @@ import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.database.module.HMCDatabaseModule
+import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.domain.di.DomainModule
-import commanderpepper.helpmechoose.database.room.HMCListDatabase
+import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.ui.App
 import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +50,7 @@ class DesktopNavigationTest {
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
         startKoin {
-            modules(HMCUIModule, DomainModule, HMCDatabaseModule, module { single<HMCListDatabase> { database } })
+            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { database } })
         }
     }
 

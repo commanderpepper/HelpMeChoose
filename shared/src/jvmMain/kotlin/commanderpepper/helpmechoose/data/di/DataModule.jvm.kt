@@ -1,9 +1,9 @@
-package commanderpepper.helpmechoose.database.module
+package commanderpepper.helpmechoose.data.di
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.database.room.DATABASE_FILE_NAME
-import commanderpepper.helpmechoose.database.room.HMCListDatabase
+import commanderpepper.helpmechoose.data.local.DATABASE_FILE_NAME
+import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.koin.core.module.Module

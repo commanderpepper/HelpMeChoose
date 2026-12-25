@@ -1,12 +1,10 @@
-package commanderpepper.helpmechoose.database.room
+package commanderpepper.helpmechoose.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import commanderpepper.helpmechoose.database.model.HMCLists
-import commanderpepper.helpmechoose.database.model.HMCListsValues
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -64,21 +62,9 @@ interface HMCListDAO {
     }
 
     /**
-     * Retrieve all HMC Lists Value pairs that match the id given
+     * Retrieve all HMC Lists Value pairs that match the id given, in a stable order (by key1, then key2):
+     * sorting asks the pairs in this order, and tied items rank in it
      */
-    // Sorting steps through these pairs by index, so the order must be stable
     @Query("SELECT * FROM HMCListsValues WHERE listid = :id ORDER BY key1, key2")
     fun getHMCListsValues(id: String): Flow<List<HMCListsValues>>
-
-    /**
-     * Retrieve a list of items for key 1
-     */
-    @Query("SELECT key1 FROM HMCListsValues WHERE listid = :id")
-    fun getListOfKey1(id: String): Flow<List<String>>
-
-    /**
-     * Retrieve a list of items for key 2
-     */
-    @Query("SELECT key2 FROM HMCListsValues WHERE listid = :id")
-    fun getListOfKey2(id: String): Flow<List<String>>
 }

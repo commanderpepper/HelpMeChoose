@@ -1,4 +1,4 @@
-package commanderpepper.helpmechoose.database.model
+package commanderpepper.helpmechoose.data.local
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

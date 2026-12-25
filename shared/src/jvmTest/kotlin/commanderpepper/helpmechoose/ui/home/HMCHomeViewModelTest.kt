@@ -6,7 +6,6 @@ import commanderpepper.helpmechoose.domain.model.Comparison
 import commanderpepper.helpmechoose.domain.usecase.DeleteListUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveListsUseCase
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
-import commanderpepper.helpmechoose.uimodel.HMCItem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

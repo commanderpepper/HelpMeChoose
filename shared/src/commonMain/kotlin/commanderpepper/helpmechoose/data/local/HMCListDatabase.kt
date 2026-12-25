@@ -1,13 +1,10 @@
-package commanderpepper.helpmechoose.database.room
+package commanderpepper.helpmechoose.data.local
 
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
-import commanderpepper.helpmechoose.database.model.HMCLists
-import commanderpepper.helpmechoose.database.model.HMCListsValues
-import commanderpepper.helpmechoose.database.model.RelationConverter
 
 /**
  * File name of the database. Android has used this name since the app's first release,

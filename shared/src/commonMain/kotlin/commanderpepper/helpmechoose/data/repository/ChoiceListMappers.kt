@@ -1,8 +1,8 @@
 package commanderpepper.helpmechoose.data.repository
 
-import commanderpepper.helpmechoose.database.model.HMCLists
-import commanderpepper.helpmechoose.database.model.HMCListsValues
-import commanderpepper.helpmechoose.database.model.Relation
+import commanderpepper.helpmechoose.data.local.HMCLists
+import commanderpepper.helpmechoose.data.local.HMCListsValues
+import commanderpepper.helpmechoose.data.local.Relation
 import commanderpepper.helpmechoose.domain.model.Answer
 import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison

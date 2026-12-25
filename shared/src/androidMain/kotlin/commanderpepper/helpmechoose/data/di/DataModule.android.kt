@@ -1,8 +1,8 @@
-package commanderpepper.helpmechoose.database.module
+package commanderpepper.helpmechoose.data.di
 
 import androidx.room.Room
-import commanderpepper.helpmechoose.database.room.DATABASE_FILE_NAME
-import commanderpepper.helpmechoose.database.room.HMCListDatabase
+import commanderpepper.helpmechoose.data.local.DATABASE_FILE_NAME
+import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.module

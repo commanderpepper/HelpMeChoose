@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.ic_delete
 import commanderpepper.helpmechoose.resources.ic_sort
-import commanderpepper.helpmechoose.uimodel.HMCItem
+import commanderpepper.helpmechoose.ui.home.HMCItem
 
 
 @Composable
