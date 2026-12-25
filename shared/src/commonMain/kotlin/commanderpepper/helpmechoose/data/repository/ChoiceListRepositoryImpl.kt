@@ -33,6 +33,10 @@ class ChoiceListRepositoryImpl(private val dao: HMCListDAO) : ChoiceListReposito
         dao.insertValue(comparison.toEntity(listId))
     }
 
+    override suspend fun clearAnswers(listId: String) {
+        dao.clearAnswers(listId)
+    }
+
     override suspend fun deleteList(id: String) {
         dao.deleteHMCListById(id)
     }

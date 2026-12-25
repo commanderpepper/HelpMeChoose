@@ -20,7 +20,8 @@ class HMCHomeViewModel(
                 HMCItem(
                     id = ranked.list.id,
                     name = ranked.list.name,
-                    topItems = ranked.items.take(3)
+                    topItems = ranked.items.take(3),
+                    progress = ranked.progress
                 )
             })
         } else {

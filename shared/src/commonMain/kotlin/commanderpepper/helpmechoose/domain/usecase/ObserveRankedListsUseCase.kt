@@ -1,6 +1,7 @@
 package commanderpepper.helpmechoose.domain.usecase
 
 import commanderpepper.helpmechoose.domain.model.RankedList
+import commanderpepper.helpmechoose.domain.model.SortProgress
 import commanderpepper.helpmechoose.domain.ranking.rankItems
 import commanderpepper.helpmechoose.domain.repository.ChoiceListRepository
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +15,8 @@ class ObserveRankedListsUseCase(private val repository: ChoiceListRepository) {
             repository.observeAllComparisons()
         ) { lists, comparisonsByList ->
             lists.map { list ->
-                RankedList(list = list, items = rankItems(comparisonsByList[list.id].orEmpty()))
+                val comparisons = comparisonsByList[list.id].orEmpty()
+                RankedList(list = list, items = rankItems(comparisons), progress = SortProgress.of(comparisons))
             }
         }
 }

@@ -51,6 +51,12 @@ class FakeChoiceListRepository : ChoiceListRepository {
         }
     }
 
+    override suspend fun clearAnswers(listId: String) {
+        comparisons.update { current ->
+            current.map { (id, stored) -> if (id == listId) id to stored.copy(answer = null) else id to stored }
+        }
+    }
+
     override suspend fun deleteList(id: String) {
         lists.update { current -> current.filterNot { it.id == id } }
         comparisons.update { current -> current.filterNot { it.first == id } }

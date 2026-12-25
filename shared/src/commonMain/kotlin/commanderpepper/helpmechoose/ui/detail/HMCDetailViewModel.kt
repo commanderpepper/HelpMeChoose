@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import commanderpepper.helpmechoose.domain.model.Placing
+import commanderpepper.helpmechoose.domain.model.SortProgress
 import commanderpepper.helpmechoose.domain.ranking.placeItems
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.ui.navigation.DetailRoute
@@ -32,7 +33,8 @@ class HMCDetailViewModel(
                         first = placings.firstOrNull { it.place == 1 },
                         second = placings.firstOrNull { it.place == 2 },
                         third = placings.firstOrNull { it.place == 3 },
-                        rest = placings.filter { it.place > 3 }
+                        rest = placings.filter { it.place > 3 },
+                        progress = rankedList.progress
                     )
                 )
             } else {
@@ -62,5 +64,6 @@ data class HMCDetailListUI(
     val first: Placing?,
     val second: Placing?,
     val third: Placing?,
-    val rest: List<Placing>
+    val rest: List<Placing>,
+    val progress: SortProgress = SortProgress(answered = 0, total = 0)
 )

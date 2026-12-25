@@ -14,6 +14,6 @@ data object NewListRoute
 @Serializable
 data class DetailRoute(val listId: String)
 
-/** Pairwise sorting for one list. */
+/** Pairwise sorting for one list: continuing where a sort was left off if [resume], else starting over. */
 @Serializable
-data class SortRoute(val listId: String)
+data class SortRoute(val listId: String, val resume: Boolean = false)

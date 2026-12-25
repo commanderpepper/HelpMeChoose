@@ -22,6 +22,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -41,6 +45,7 @@ import commanderpepper.helpmechoose.resources.place_third
 import commanderpepper.helpmechoose.resources.points
 import commanderpepper.helpmechoose.resources.sort_list
 import commanderpepper.helpmechoose.ui.TrophyIcon
+import commanderpepper.helpmechoose.ui.sort.SortChoiceSheet
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -55,7 +60,7 @@ object PodiumTags {
 fun HMCDetailUI(
     modifier: Modifier = Modifier,
     viewModel: HMCDetailViewModel = koinViewModel(),
-    onSortClick: (String) -> Unit
+    onSortClick: (listId: String, resume: Boolean) -> Unit
 ) {
     val hmcDetailUIState = viewModel.hmcDetailUIState.collectAsStateWithLifecycle()
     HMCDetailUI(
@@ -69,7 +74,7 @@ fun HMCDetailUI(
 fun HMCDetailUI(
     modifier: Modifier = Modifier,
     hmcDetailUIState: HMCDetailUIState,
-    onSortClick: (String) -> Unit
+    onSortClick: (listId: String, resume: Boolean) -> Unit
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         when (hmcDetailUIState) {
@@ -95,6 +100,17 @@ fun HMCDetailUI(
 
             is HMCDetailUIState.Success -> {
                 val list = hmcDetailUIState.hmcDetailList
+                // The continue-or-start-over sheet, for a sort left part way through
+                var showSortChoice by remember { mutableStateOf(false) }
+                if (showSortChoice) {
+                    SortChoiceSheet(
+                        listName = list.name,
+                        progress = list.progress,
+                        onContinue = { onSortClick(list.id, true) },
+                        onStartOver = { onSortClick(list.id, false) },
+                        onDismiss = { showSortChoice = false }
+                    )
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     // Room below the last row so the Sort button doesn't cover it
@@ -125,7 +141,9 @@ fun HMCDetailUI(
                     modifier = Modifier
                         .padding(16.dp)
                         .align(Alignment.BottomEnd),
-                    onClick = { onSortClick(list.id) }) {
+                    onClick = {
+                        if (list.progress.isPartlySorted) showSortChoice = true else onSortClick(list.id, false)
+                    }) {
                     Text(text = stringResource(Res.string.sort_list, list.name))
                 }
             }
@@ -233,6 +251,6 @@ fun HMCDetailUITiePreview() {
                 rest = listOf(Placing(4, -2, listOf("Water")), Placing(5, -5, listOf("Milk", "Soda")))
             )
         ),
-        onSortClick = {}
+        onSortClick = { _, _ -> }
     )
 }

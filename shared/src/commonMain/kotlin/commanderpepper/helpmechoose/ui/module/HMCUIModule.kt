@@ -13,6 +13,11 @@ val HMCUIModule = module {
     viewModel { HMCNewListViewModel(createList = get()) }
     viewModel { HMCDetailViewModel(savedStateHandle = get(), observeRankedList = get()) }
     viewModel {
-        HMCSortViewModel(savedStateHandle = get(), getComparisonsToAsk = get(), answerComparison = get())
+        HMCSortViewModel(
+            savedStateHandle = get(),
+            startSort = get(),
+            clearAnswers = get(),
+            answerComparison = get()
+        )
     }
 }

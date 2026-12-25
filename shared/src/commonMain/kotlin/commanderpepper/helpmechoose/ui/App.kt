@@ -125,8 +125,8 @@ private fun AppContent() {
                     onAddClick = {
                         navController.navigate(NewListRoute)
                     },
-                    onSortClick = { listId ->
-                        navController.navigate(SortRoute(listId))
+                    onSortClick = { listId, resume ->
+                        navController.navigate(SortRoute(listId, resume))
                     }
                 )
             }
@@ -134,8 +134,8 @@ private fun AppContent() {
                 HMCNewListUI(onListCreated = { navController.navigateUp() })
             }
             composable<DetailRoute> {
-                HMCDetailUI(onSortClick = { listId ->
-                    navController.navigate(SortRoute(listId))
+                HMCDetailUI(onSortClick = { listId, resume ->
+                    navController.navigate(SortRoute(listId, resume))
                 })
             }
             composable<SortRoute> {

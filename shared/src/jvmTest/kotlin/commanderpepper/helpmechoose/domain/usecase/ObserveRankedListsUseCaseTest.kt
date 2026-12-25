@@ -6,6 +6,7 @@ import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
 import commanderpepper.helpmechoose.domain.model.RankedItem
 import commanderpepper.helpmechoose.domain.model.RankedList
+import commanderpepper.helpmechoose.domain.model.SortProgress
 import commanderpepper.helpmechoose.domain.model.Trophy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -32,11 +33,13 @@ class ObserveRankedListsUseCaseTest {
             listOf(
                 RankedList(
                     ChoiceList("1", "Drinks"),
-                    listOf(RankedItem("Tea", 1, Trophy.GOLD), RankedItem("Coffee", -1, Trophy.SILVER))
+                    listOf(RankedItem("Tea", 1, Trophy.GOLD), RankedItem("Coffee", -1, Trophy.SILVER)),
+                    SortProgress(answered = 1, total = 1)
                 ),
                 RankedList(
                     ChoiceList("2", "Snacks"),
-                    listOf(RankedItem("Chips", 1, Trophy.GOLD), RankedItem("Nuts", -1, Trophy.SILVER))
+                    listOf(RankedItem("Chips", 1, Trophy.GOLD), RankedItem("Nuts", -1, Trophy.SILVER)),
+                    SortProgress(answered = 1, total = 1)
                 )
             ),
             observeRankedLists().first()

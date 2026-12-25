@@ -27,6 +27,9 @@ interface ChoiceListRepository {
     /** Saves the answer of one comparison, replacing any earlier answer. */
     suspend fun saveAnswer(listId: String, comparison: Comparison)
 
+    /** Marks every pair of a list as not answered yet. */
+    suspend fun clearAnswers(listId: String)
+
     /** Deletes a list and its comparisons. */
     suspend fun deleteList(id: String)
 }

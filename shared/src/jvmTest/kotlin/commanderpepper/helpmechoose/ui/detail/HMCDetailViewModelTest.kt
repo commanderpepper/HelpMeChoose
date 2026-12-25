@@ -86,7 +86,7 @@ class HMCDetailViewModelTest {
         assertEquals(setOf("A", "B"), result.first!!.names.toSet())
         assertNull(result.second)
         assertEquals(setOf("C", "D"), result.third!!.names.toSet())
-        assertEquals(3, result.third!!.place)
+        assertEquals(3, result.third.place)
     }
 
     @Test
@@ -96,7 +96,7 @@ class HMCDetailViewModelTest {
         val result = viewModelFor(LIST_ID).successState()
 
         assertEquals(setOf("Chips", "Cookies", "Pretzels"), result.first!!.names.toSet())
-        assertEquals(0, result.first!!.points)
+        assertEquals(0, result.first.points)
         assertNull(result.second)
         assertNull(result.third)
     }

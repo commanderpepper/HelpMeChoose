@@ -10,7 +10,8 @@ import commanderpepper.helpmechoose.domain.model.RankedItem
 import commanderpepper.helpmechoose.domain.model.SortMode
 import commanderpepper.helpmechoose.domain.ranking.rankItems
 import commanderpepper.helpmechoose.domain.usecase.AnswerComparisonUseCase
-import commanderpepper.helpmechoose.domain.usecase.GetComparisonsToAskUseCase
+import commanderpepper.helpmechoose.domain.usecase.ClearAnswersUseCase
+import commanderpepper.helpmechoose.domain.usecase.StartSortUseCase
 import commanderpepper.helpmechoose.ui.navigation.SortRoute
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -23,15 +24,23 @@ import kotlinx.coroutines.launch
  * Asks each pair of a list in turn, with a live ranking below. The pairs are loaded once when the
  * screen opens, so saving an answer doesn't change what's left to ask.
  *
- * The live ranking counts only the answers given in this sort: every item starts on 0 points, even
- * when re-sorting a list that has older answers saved. Each answer is still saved as it's given.
+ * Starting over asks every pair and the live ranking starts with every item on 0 points. Continuing
+ * asks only the pairs not answered yet, and the live ranking starts from the answers so far. Each
+ * answer is saved as it's given.
  */
 class HMCSortViewModel(
     savedStateHandle: SavedStateHandle,
-    private val getComparisonsToAsk: GetComparisonsToAskUseCase,
+    private val startSort: StartSortUseCase,
+    private val clearAnswers: ClearAnswersUseCase,
     private val answerComparison: AnswerComparisonUseCase
 ): ViewModel() {
-    private val listId: String = savedStateHandle.toRoute<SortRoute>().listId
+    private val route = savedStateHandle.toRoute<SortRoute>()
+    private val listId: String = route.listId
+    private val mode = if (route.resume) SortMode.RESUME else SortMode.START_OVER
+
+    // Starting over clears the old answers with the first new one, not on opening, so leaving
+    // before answering anything keeps the old results
+    private var clearBeforeNextSave = mode == SortMode.START_OVER
 
     private val _hmcSortUIState = MutableStateFlow<HMCSortUIState>(HMCSortUIState.Loading)
     val hmcSortUIState: StateFlow<HMCSortUIState> = _hmcSortUIState.asStateFlow()
@@ -44,18 +53,16 @@ class HMCSortViewModel(
 
     init {
         viewModelScope.launch {
-            // The Sort screen always starts over; RESUME is there for a future "continue sorting"
-            val toAsk = try {
-                getComparisonsToAsk(listId, SortMode.START_OVER)
+            val session = try {
+                startSort(listId, mode)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _hmcSortUIState.value = HMCSortUIState.Error
                 return@launch
             }
-            // Older answers don't count towards this sort's ranking
-            pairs = toAsk.map { it.copy(answer = null) }
-            remaining = toAsk
+            pairs = session.pairs
+            remaining = session.toAsk
             showNext()
         }
     }
@@ -71,8 +78,11 @@ class HMCSortViewModel(
         remaining = remaining.drop(1)
         pairs = pairs.map { if (it.first == keyOne && it.second == keyTwo) it.copy(answer = answer) else it }
         val previousSave = lastSave
+        val clearFirst = clearBeforeNextSave
+        clearBeforeNextSave = false
         val save = viewModelScope.launch {
             previousSave?.join()
+            if (clearFirst) clearAnswers(listId)
             answerComparison(listId, current, answer)
         }
         lastSave = save

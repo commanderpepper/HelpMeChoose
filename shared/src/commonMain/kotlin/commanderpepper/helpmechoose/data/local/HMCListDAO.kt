@@ -62,6 +62,12 @@ interface HMCListDAO {
     }
 
     /**
+     * Mark every pair of a list as not answered yet
+     */
+    @Query("UPDATE HMCListsValues SET value = 'unanswered' WHERE listid = :id")
+    suspend fun clearAnswers(id: String)
+
+    /**
      * Retrieve all HMC Lists Value pairs that match the id given, in a stable order (by key1, then key2):
      * sorting asks the pairs in this order, and tied items rank in it
      */

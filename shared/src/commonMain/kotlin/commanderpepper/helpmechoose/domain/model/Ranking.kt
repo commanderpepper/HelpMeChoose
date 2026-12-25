@@ -7,10 +7,11 @@ data class RankedItem(
     val trophy: Trophy?
 )
 
-/** A list with its items ranked, highest points first. */
+/** A list with its items ranked, highest points first, and how far it's been sorted. */
 data class RankedList(
     val list: ChoiceList,
-    val items: List<RankedItem>
+    val items: List<RankedItem>,
+    val progress: SortProgress = SortProgress(answered = 0, total = 0)
 )
 
 /**
