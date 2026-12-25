@@ -62,9 +62,22 @@ interface HMCListDAO {
     }
 
     /**
+     * Mark every pair of a list as not answered yet
+     */
+    @Query("UPDATE HMCListsValues SET value = 'unanswered' WHERE listid = :id")
+    suspend fun clearAnswers(id: String)
+
+    /**
      * Retrieve all HMC Lists Value pairs that match the id given, in a stable order (by key1, then key2):
      * sorting asks the pairs in this order, and tied items rank in it
      */
     @Query("SELECT * FROM HMCListsValues WHERE listid = :id ORDER BY key1, key2")
     fun getHMCListsValues(id: String): Flow<List<HMCListsValues>>
+
+    /**
+     * Retrieve the HMC Lists Value pairs of every list, grouped by list and in the same key order
+     * as [getHMCListsValues], so tied items rank the same way on every screen
+     */
+    @Query("SELECT * FROM HMCListsValues ORDER BY listid, key1, key2")
+    fun getAllHMCListsValues(): Flow<List<HMCListsValues>>
 }

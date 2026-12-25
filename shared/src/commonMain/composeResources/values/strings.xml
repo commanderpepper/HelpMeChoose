@@ -3,4 +3,50 @@
     <string name="app_name">Help Me Choose</string>
     <string name="back">Back</string>
     <string name="close">Close</string>
+
+    <!-- Home list cards -->
+    <string name="expand_list">Expand %1$s</string>
+    <string name="collapse_list">Collapse %1$s</string>
+    <string name="no_items_yet">No items yet</string>
+    <plurals name="points">
+        <item quantity="one">%1$d pt</item>
+        <item quantity="other">%1$d pts</item>
+    </plurals>
+    <string name="delete">Delete</string>
+    <string name="sort">Sort</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_list_title">Delete list</string>
+    <string name="delete_list_message">Do you really want to delete %1$s?</string>
+
+    <!-- New list -->
+    <string name="new_list">New list</string>
+    <string name="save">Save</string>
+    <string name="list_name">List name</string>
+    <string name="items">Items</string>
+    <string name="add_item">Add item</string>
+    <string name="remove_item">Remove %1$s</string>
+    <string name="already_in_list">Already in the list</string>
+    <string name="add_at_least_two">Add at least 2 items to compare</string>
+
+    <!-- Sort -->
+    <string name="which_do_you_like_better">Which do you like better?</string>
+    <string name="neither">Neither</string>
+    <string name="shortcut_key">Shortcut: %1$s</string>
+    <string name="ranking_so_far">Ranking so far</string>
+
+    <!-- Continue sorting or start over -->
+    <string name="continue_sorting">Continue sorting</string>
+    <string name="start_over">Start over</string>
+    <string name="sort_progress">You’ve answered %1$d of %2$d pairs.</string>
+    <string name="start_over_note">Starting over replaces the current results once you answer the first pair.</string>
+
+    <!-- Detail -->
+    <string name="place_first">1st</string>
+    <string name="place_second">2nd</string>
+    <string name="place_third">3rd</string>
+    <string name="sort_list">Sort %1$s</string>
+
+    <string name="trophy_gold">Gold trophy</string>
+    <string name="trophy_silver">Silver trophy</string>
+    <string name="trophy_bronze">Bronze trophy</string>
 </resources>

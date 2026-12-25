@@ -1,0 +1,8 @@
+<resources>
+
+    <!-- Dark mode version of AppTheme: see values/styles.xml -->
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/windowBackground</item>
+    </style>
+
+</resources>

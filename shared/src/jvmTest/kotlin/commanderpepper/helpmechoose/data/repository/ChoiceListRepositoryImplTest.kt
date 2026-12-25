@@ -77,6 +77,18 @@ class ChoiceListRepositoryImplTest {
     }
 
     @Test
+    fun clearingAnswersResetsOnlyThatList() = runTest {
+        repository.saveNewList(drinks, listOf(Comparison("A", "B", Answer.FIRST), Comparison("A", "C", Answer.NEITHER)))
+        repository.saveNewList(ChoiceList("2", "Snacks"), listOf(Comparison("X", "Y", Answer.SECOND)))
+
+        repository.clearAnswers("1")
+
+        assertEquals(listOf<Answer?>(null, null), repository.observeComparisons("1").first().map { it.answer })
+        assertEquals(listOf(Relation.UNANSWERED, Relation.UNANSWERED), database.hmcDao().getHMCListsValues("1").first().map { it.relation })
+        assertEquals(listOf(Answer.SECOND), repository.observeComparisons("2").first().map { it.answer })
+    }
+
+    @Test
     fun newPairsAreStoredAsUnanswered() = runTest {
         repository.saveNewList(drinks, listOf(Comparison("Coffee", "Tea", answer = null)))
 
@@ -107,6 +119,24 @@ class ChoiceListRepositoryImplTest {
         assertEquals(
             listOf("Coffee" to "Juice", "Coffee" to "Tea", "Tea" to "Water"),
             repository.observeComparisons("1").first().map { it.first to it.second }
+        )
+    }
+
+    @Test
+    fun allComparisonsAreGroupedByListInFirstThenSecondOrder() = runTest {
+        // Saved out of order on purpose
+        repository.saveNewList(
+            drinks,
+            listOf(Comparison("Tea", "Water", Answer.FIRST), Comparison("Coffee", "Tea", null))
+        )
+        repository.saveNewList(ChoiceList("2", "Snacks"), listOf(Comparison("Chips", "Nuts", Answer.SECOND)))
+
+        assertEquals(
+            mapOf(
+                "1" to listOf(Comparison("Coffee", "Tea", null), Comparison("Tea", "Water", Answer.FIRST)),
+                "2" to listOf(Comparison("Chips", "Nuts", Answer.SECOND))
+            ),
+            repository.observeAllComparisons().first()
         )
     }
 

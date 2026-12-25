@@ -4,10 +4,13 @@ import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
 import commanderpepper.helpmechoose.domain.model.ListProblem
 import commanderpepper.helpmechoose.domain.repository.ChoiceListRepository
+import commanderpepper.helpmechoose.domain.validation.NewListInput
+import commanderpepper.helpmechoose.domain.validation.findListProblem
 import kotlin.uuid.Uuid
 
 /**
- * Checks a new list, then saves it with every pair of its items, all unanswered, in one go.
+ * Checks a new list, then saves it with every pair of its items, all unanswered, in one go. The
+ * name and items are trimmed and blank items dropped first (see [NewListInput]).
  *
  * @param newId makes the new list's id; tests pass a fixed one.
  */
@@ -16,20 +19,13 @@ class CreateListUseCase(
     private val newId: () -> String = { Uuid.random().toString() }
 ) {
     suspend operator fun invoke(name: String, items: List<String>): CreateListResult {
-        val problem = findProblem(name, items)
+        val input = NewListInput.of(name, items)
+        val problem = findListProblem(input)
         if (problem != null) return CreateListResult.Invalid(problem)
 
-        val list = ChoiceList(id = newId(), name = name)
-        repository.saveNewList(list, pairsOf(items))
+        val list = ChoiceList(id = newId(), name = input.name)
+        repository.saveNewList(list, pairsOf(input.items))
         return CreateListResult.Created(list.id)
-    }
-
-    private fun findProblem(name: String, items: List<String>): ListProblem? = when {
-        name.isEmpty() && items.isEmpty() -> ListProblem.NO_NAME_AND_NO_ITEMS
-        name.isEmpty() -> ListProblem.NO_NAME
-        items.isEmpty() -> ListProblem.NO_ITEMS
-        items.size == 1 -> ListProblem.ONLY_ONE_ITEM
-        else -> null
     }
 
     // Each item paired with every item after it, in the order they were added

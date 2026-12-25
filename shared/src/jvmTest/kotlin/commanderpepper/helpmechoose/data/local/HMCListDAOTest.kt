@@ -102,6 +102,26 @@ class HMCListDAOTest {
     }
 
     @Test
+    fun allValuesComeGroupedByListInKeyOrder() = runTest {
+        hmcListDAO.insertList(HMCLists("2", "List Two"))
+        hmcListDAO.insertList(HMCLists("1", "List One"))
+        // Inserted out of order on purpose
+        hmcListDAO.insertValue(HMCListsValues(id = "2", key1 = "B", key2 = "C", Relation.EQUAL))
+        hmcListDAO.insertValue(HMCListsValues(id = "1", key1 = "B", key2 = "C", Relation.LESS))
+        hmcListDAO.insertValue(HMCListsValues(id = "2", key1 = "A", key2 = "B", Relation.GREATER))
+        hmcListDAO.insertValue(HMCListsValues(id = "1", key1 = "A", key2 = "C", Relation.GREATER))
+
+        hmcListDAO.getAllHMCListsValues().test {
+            val values = awaitItem()
+            Assert.assertEquals(
+                listOf("1" to "A", "1" to "B", "2" to "A", "2" to "B"),
+                values.map { it.id to it.key1 }
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun makeOneListInsertListDeleteListCheckForNoLists() = runTest {
         val hmcListId = "1"
         val hmcLists = HMCLists(hmcListId, "List One")

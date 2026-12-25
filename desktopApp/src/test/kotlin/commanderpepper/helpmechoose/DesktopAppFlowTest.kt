@@ -1,15 +1,13 @@
 package commanderpepper.helpmechoose
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -17,6 +15,7 @@ import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.ui.App
+import commanderpepper.helpmechoose.ui.detail.PodiumTags
 import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -88,41 +87,37 @@ class DesktopAppFlowTest {
             waitUntilExactlyOneExists(hasText("Add a list!"))
             onNodeWithText("New List").performClick()
 
-            // First field is the list name, second is the item field with the + icon
-            waitUntilAtLeastOneExists(hasSetTextAction())
-            val fields = onAllNodes(hasSetTextAction())
-            fields[0].performTextInput("Drinks")
-            listOf("Tea", "Coffee", "Juice").forEach { item ->
-                fields[1].performTextInput(item)
-                onNodeWithContentDescription("Add Item").performClick()
-            }
-            onNodeWithText("Save your new list").performClick()
+            fillNewList("Drinks", "Tea", "Coffee", "Juice")
+            onNodeWithText("Save").performClick()
 
-            // Back on home: open the list's detail screen, then sort it
-            waitUntilExactlyOneExists(hasText("Drinks"))
-            onNodeWithText("Drinks").performClick()
+            // Saving opens the new list's detail screen: sort it from there
             waitUntilExactlyOneExists(hasText("Sort Drinks"))
             onNodeWithText("Sort Drinks").performClick()
 
             // Pairs come in key order (Coffee/Juice, Tea/Coffee, Tea/Juice). Prefer Juice over Coffee,
             // Coffee over Tea and Juice over Tea, giving Juice 2, Coffee 0, Tea -2
             waitUntilExactlyOneExists(hasText("Which do you like better?"))
+            // Every name is also in the live ranking below, so only the buttons (clickable) show the pair
+            fun button(name: String) = hasText(name) and hasClickAction()
             repeat(3) {
                 val pair = listOf("Coffee", "Juice", "Tea").filter { name ->
-                    onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty()
+                    onAllNodes(button(name)).fetchSemanticsNodes().isNotEmpty()
                 }
                 val pick = when (pair) {
                     listOf("Coffee", "Juice") -> "Juice"
                     listOf("Coffee", "Tea") -> "Coffee"
                     else -> "Juice"
                 }
-                onNodeWithText(pick).performClick()
+                onNode(button(pick)).performClick()
                 waitForIdle()
+                if (it == 0) {
+                    // The live ranking moved: Juice won its first pair
+                    onNodeWithText("Ranking so far").assertExists()
+                    onNodeWithText("1 pt").assertExists()
+                }
             }
 
-            waitUntilExactlyOneExists(hasText("Juice\t\tpts: 2"))
-            onNodeWithText("Coffee\t\tpts: 0").assertExists()
-            onNodeWithText("Tea\t\tpts: -2").assertExists()
+            assertDrinksPodium()
         }
         stopApp()
 
@@ -132,9 +127,14 @@ class DesktopAppFlowTest {
             setContent { App() }
             waitUntilExactlyOneExists(hasText("Drinks"))
             onNodeWithText("Drinks").performClick()
-            waitUntilExactlyOneExists(hasText("Juice\t\tpts: 2"))
-            onNodeWithText("Coffee\t\tpts: 0").assertExists()
-            onNodeWithText("Tea\t\tpts: -2").assertExists()
+            assertDrinksPodium()
         }
+    }
+
+    // Juice 2, Coffee 0, Tea -2: one item on each podium step
+    private fun ComposeUiTest.assertDrinksPodium() {
+        waitUntilExactlyOneExists(hasTestTag(PodiumTags.step(1)) and hasText("Juice"))
+        onNode(hasTestTag(PodiumTags.step(2)) and hasText("Coffee")).assertExists()
+        onNode(hasTestTag(PodiumTags.step(3)) and hasText("Tea")).assertExists()
     }
 }

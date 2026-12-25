@@ -1,0 +1,57 @@
+package commanderpepper.helpmechoose.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// The app's own palette, used when the device doesn't supply colours (Android before 12, desktop)
+
+// Light
+// Darkened from the brand gold #E0B81F, which is 1.9:1 against white: this is 4.9:1, so white
+// text on it and gold text on the background are readable. PrimaryContainer keeps the bright gold.
+val Primary = Color(0xFF8A6E00)
+val OnPrimary = Color(0xFFFFFFFF)
+val PrimaryContainer = Color(0xFFE6D8A7)
+val OnPrimaryContainer = Color(0xFF332A07)
+val Secondary = Color(0xFF718600)
+val OnSecondary = Color(0xFFFFFFFF)
+val SecondaryContainer = Color(0xFFDAE69D)
+val OnSecondaryContainer = Color(0xFF2B3300)
+val Tertiary = Color(0xFF2619D1)
+val OnTertiary = Color(0xFFFFFFFF)
+val TertiaryContainer = Color(0xFFAAA6E6)
+val OnTertiaryContainer = Color(0xFF090633)
+val Error = Color(0xFF730F1F)
+val OnError = Color(0xFFFFFFFF)
+val ErrorContainer = Color(0xFFE6A6B1)
+val OnErrorContainer = Color(0xFF33070E)
+val Background = Color(0xFFFCFCFB)
+val OnBackground = Color(0xFF333331)
+val Surface = Color(0xFFFCFCFB)
+val OnSurface = Color(0xFF333331)
+val SurfaceVariant = Color(0xFFE6E3D9)
+val OnSurfaceVariant = Color(0xFF666254)
+val Outline = Color(0xFF99937F)
+
+// Dark
+val PrimaryDark = Color(0xFFE6D38D)
+val OnPrimaryDark = Color(0xFF4C3F0B)
+val PrimaryContainerDark = Color(0xFF66540E)
+val OnPrimaryContainerDark = Color(0xFFE6D8A7)
+val SecondaryDark = Color(0xFFD5E67F)
+val OnSecondaryDark = Color(0xFF404C00)
+val SecondaryContainerDark = Color(0xFF566600)
+val OnSecondaryContainerDark = Color(0xFFDAE69D)
+val TertiaryDark = Color(0xFF918BE6)
+val OnTertiaryDark = Color(0xFF0E094C)
+val TertiaryContainerDark = Color(0xFF120C66)
+val OnTertiaryContainerDark = Color(0xFFAAA6E6)
+val ErrorDark = Color(0xFFE68C9B)
+val OnErrorDark = Color(0xFF4C0A15)
+val ErrorContainerDark = Color(0xFF660D1C)
+val OnErrorContainerDark = Color(0xFFE6A6B1)
+val BackgroundDark = Color(0xFF333331)
+val OnBackgroundDark = Color(0xFFE6E5E2)
+val SurfaceDark = Color(0xFF333331)
+val OnSurfaceDark = Color(0xFFE6E5E2)
+val SurfaceVariantDark = Color(0xFF666254)
+val OnSurfaceVariantDark = Color(0xFFE6E2D4)
+val OutlineDark = Color(0xFFB3AE9F)

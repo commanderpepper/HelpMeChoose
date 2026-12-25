@@ -4,16 +4,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -84,14 +81,16 @@ class DesktopNavigationTest {
         waitUntilExactlyOneExists(hasText("Sort Drinks"))
         onNodeWithContentDescription("Close").assertDoesNotExist()
         onNodeWithContentDescription("Back").performClick()
-        waitUntilExactlyOneExists(hasContentDescription("Sort HMC List"))
+        waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
         assertNoNavigationIcon()
 
         // Sort gets a close icon and returns to wherever it was opened from: home...
-        onNodeWithContentDescription("Sort HMC List").performClick()
+        onNodeWithContentDescription("Expand Drinks").performClick()
+        onNodeWithText("Sort").performClick()
         waitUntilExactlyOneExists(hasText("Which do you like better?"))
         onNodeWithContentDescription("Close").performClick()
-        waitUntilExactlyOneExists(hasContentDescription("Sort HMC List"))
+        // The card is still expanded on the way back
+        waitUntilExactlyOneExists(hasContentDescription("Collapse Drinks"))
         assertNoNavigationIcon()
 
         // ...or the detail screen
@@ -121,25 +120,22 @@ class DesktopNavigationTest {
         pressMouseBack()
         waitUntilExactlyOneExists(hasText("Sort Drinks"))
         pressMouseBack()
-        waitUntilExactlyOneExists(hasContentDescription("Sort HMC List"))
+        waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
 
         // Nothing to go back to on home: stays put without crashing
         pressMouseBack()
         waitForIdle()
-        onNodeWithContentDescription("Sort HMC List").assertExists()
+        onNodeWithContentDescription("Expand Drinks").assertExists()
     }
 
     private fun ComposeUiTest.createDrinksList() {
         onNodeWithText("New List").performClick()
-        waitUntilAtLeastOneExists(hasSetTextAction())
-        val fields = onAllNodes(hasSetTextAction())
-        fields[0].performTextInput("Drinks")
-        listOf("Tea", "Coffee").forEach { item ->
-            fields[1].performTextInput(item)
-            onNodeWithContentDescription("Add Item").performClick()
-        }
-        onNodeWithText("Save your new list").performClick()
-        waitUntilExactlyOneExists(hasText("Drinks"))
+        fillNewList("Drinks", "Tea", "Coffee")
+        onNodeWithText("Save").performClick()
+        // Saving opens the new list; these tests start from home
+        waitUntilExactlyOneExists(hasText("Sort Drinks"))
+        onNodeWithContentDescription("Back").performClick()
+        waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 
     private fun ComposeUiTest.assertNoNavigationIcon() {

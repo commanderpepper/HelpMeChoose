@@ -6,6 +6,7 @@ import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
 import commanderpepper.helpmechoose.domain.model.RankedItem
 import commanderpepper.helpmechoose.domain.model.RankedList
+import commanderpepper.helpmechoose.domain.model.SortProgress
 import commanderpepper.helpmechoose.domain.model.Trophy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -24,7 +25,11 @@ class ObserveRankedListUseCaseTest {
         repository.saveNewList(drinks, listOf(Comparison("Coffee", "Tea", Answer.SECOND)))
 
         assertEquals(
-            RankedList(drinks, listOf(RankedItem("Tea", 1, Trophy.GOLD), RankedItem("Coffee", -1, Trophy.SILVER))),
+            RankedList(
+                drinks,
+                listOf(RankedItem("Tea", 1, Trophy.GOLD), RankedItem("Coffee", -1, Trophy.SILVER)),
+                SortProgress(answered = 1, total = 1)
+            ),
             observeRankedList("1").first()
         )
     }

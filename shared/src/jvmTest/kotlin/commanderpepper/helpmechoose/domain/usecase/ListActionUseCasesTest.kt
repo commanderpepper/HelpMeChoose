@@ -4,27 +4,15 @@ import commanderpepper.helpmechoose.domain.FakeChoiceListRepository
 import commanderpepper.helpmechoose.domain.model.Answer
 import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The use cases that pass one action straight to the repository: observe lists, answer, delete. */
+/** The use cases that pass one action straight to the repository: answer and delete. */
 class ListActionUseCasesTest {
 
     private val repository = FakeChoiceListRepository()
-
-    @Test
-    fun `observe lists emits saved lists`() = runTest {
-        repository.saveNewList(ChoiceList("1", "Drinks"), emptyList())
-        repository.saveNewList(ChoiceList("2", "Snacks"), emptyList())
-
-        assertEquals(
-            listOf(ChoiceList("1", "Drinks"), ChoiceList("2", "Snacks")),
-            ObserveListsUseCase(repository)().first()
-        )
-    }
 
     @Test
     fun `answering saves the answer on the pair, replacing an earlier one`() = runTest {
