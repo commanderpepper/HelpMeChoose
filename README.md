@@ -4,21 +4,21 @@ An app for Android and desktop that ranks a list for you. Add the things you can
 
 [Get it on Google Play](https://play.google.com/store/apps/details?id=commanderpepper.helpmechoose) · Desktop: [build and run it from source](#building) (Windows, macOS, Linux)
 
-| Your lists | New list | Sorting | Results |
-|---|---|---|---|
-| <img src="docs/screenshots/home.png" width="200" alt="Home screen with saved lists"> | <img src="docs/screenshots/newlist.png" width="200" alt="Creating a new list"> | <img src="docs/screenshots/sort.png" width="200" alt="Choosing between two items"> | <img src="docs/screenshots/detail.png" width="200" alt="Ranked results with trophies"> |
+| Your lists | New list | Sorting | Continue or start over | Results |
+|---|---|---|---|---|
+| <img src="docs/screenshots/home.png" width="160" alt="Home screen with a list expanded to its top three items"> | <img src="docs/screenshots/newlist.png" width="160" alt="Creating a new list with one row per item"> | <img src="docs/screenshots/sort.png" width="160" alt="Choosing between two items, with the ranking so far below"> | <img src="docs/screenshots/continue.png" width="160" alt="Sheet offering to continue a sort left part way or start over"> | <img src="docs/screenshots/detail.png" width="160" alt="Results on a podium, with fourth place below"> |
 
-The desktop app shares the same screens and code:
+The desktop app shares the same screens and code. Here it's in dark mode, with the app's own gold palette:
 
-<img src="docs/screenshots/desktop.png" width="300" alt="Ranked results in the desktop app">
+<img src="docs/screenshots/desktop.png" width="300" alt="Results on a podium in the desktop app, in dark mode">
 
 ## How it works
 
-1. Create a list with a name and at least two items.
-2. Sort it: the app shows every pair of items once. Pick the one you prefer, or "Neither".
-3. Each choice gives the preferred item +1 and the other −1; "Neither" changes nothing. Items are ranked by total points, and the top three get gold, silver and bronze trophies.
+1. Create a list with a name and at least two different items. Saving opens the new list.
+2. Sort it: the app shows every pair of items once. Pick the one you prefer, or "Neither". The ranking so far updates below the buttons as you answer.
+3. Each choice gives the preferred item +1 and the other −1; "Neither" changes nothing. Items are ranked by total points, and the top three stand on a podium with gold, silver and bronze trophies. Tied items share a place, Olympic style: two items tied for 1st means there's no 2nd.
 
-You can re-sort a list at any time; new answers replace old ones.
+You can sort a list again at any time. If you left a sort part way through, Sort asks whether to continue where you stopped or start over. Starting over replaces the old answers once you answer the first pair, so opening it by mistake loses nothing.
 
 ## Tech stack
 
@@ -55,7 +55,7 @@ data     Room database and DAO, ChoiceListRepositoryImpl, entity ↔ model mappe
 ```
 
 - **`ui`**: each screen has a ViewModel that exposes a `StateFlow` and calls use cases. No ViewModel touches the database.
-- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, get the pairs to ask, answer a pair, delete a list. Scoring (`rankItems`) and list validation live here.
+- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, start a sort (continuing or starting over), answer a pair, clear a list's answers, delete a list. Scoring (`rankItems`), podium places (`placeItems`) and list validation live here.
 - **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction.
 - **Koin**: `DataModule` (each platform supplies its database), `DomainModule` and `HMCUIModule`. Both apps load all three.
 
@@ -77,7 +77,7 @@ Requirements:
 
 The desktop app keeps its lists in the user's app-data folder: `%APPDATA%\HelpMeChoose` on Windows, `~/Library/Application Support/HelpMeChoose` on macOS, and `~/.local/share/HelpMeChoose` on Linux.
 
-To go back a screen on desktop, use the arrow or close icon in the top bar, **Esc**, **Alt+Left**, or the mouse's back button.
+To go back a screen on desktop, use the arrow or close icon in the top bar, **Esc**, **Alt+Left**, or the mouse's back button. While sorting, press **1** for the left item, **2** for the right one and **3** for Neither; hovering a button shows its key.
 
 ### Release signing (optional)
 
@@ -96,7 +96,8 @@ keyPassword=...
 # ViewModel, use case, scoring, repository and Room DAO tests (JVM, no device needed)
 ./gradlew :shared:jvmTest
 
-# End-to-end UI test of the desktop app (create, sort, reopen)
+# UI tests of the desktop app: the full create, sort and reopen flow, navigation,
+# list cards, New List, Sort's keyboard shortcuts and the continue-or-start-over sheet
 ./gradlew :desktopApp:test
 ```
 
