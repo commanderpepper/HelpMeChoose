@@ -1,5 +1,6 @@
 package commanderpepper.helpmechoose.ui.sort
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -22,6 +24,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -33,10 +36,12 @@ import commanderpepper.helpmechoose.domain.model.RankedItem
 import commanderpepper.helpmechoose.domain.model.Trophy
 import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.neither
+import commanderpepper.helpmechoose.resources.pairs_left
 import commanderpepper.helpmechoose.resources.ranking_so_far
 import commanderpepper.helpmechoose.resources.shortcut_key
 import commanderpepper.helpmechoose.resources.which_do_you_like_better
 import commanderpepper.helpmechoose.ui.RankedItemRow
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -98,6 +103,11 @@ fun HMCSortListUI(
                     .testTag(SortTags.SCREEN)
                     .sortShortcuts(enabled = showShortcuts, onAnswer = onAnswer)
             ) {
+                SortProgress(
+                    modifier = Modifier.padding(top = 16.dp),
+                    pairsLeft = hmcSortUIState.pairsLeft,
+                    progress = hmcSortUIState.progress
+                )
                 Question(
                     keyOne = pair.keyOne,
                     keyTwo = pair.keyTwo,
@@ -116,6 +126,30 @@ fun HMCSortListUI(
 
 object SortTags {
     const val SCREEN = "sort-screen"
+    const val PROGRESS = "sort-progress"
+}
+
+/** How far through the list: a bar that fills as pairs are answered, and how many are left, centered. */
+@Composable
+private fun SortProgress(modifier: Modifier = Modifier, pairsLeft: Int, progress: Float) {
+    val animatedProgress by animateFloatAsState(targetValue = progress)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(SortTags.PROGRESS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth(0.6f),
+            progress = { animatedProgress }
+        )
+        Text(
+            text = pluralStringResource(Res.plurals.pairs_left, pairsLeft, pairsLeft),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 /**
@@ -199,7 +233,9 @@ fun HMCSortListUIPreview() {
                 RankedItem("Juice", 2, Trophy.GOLD),
                 RankedItem("Coffee", 0, Trophy.SILVER),
                 RankedItem("Tea", -2, Trophy.BRONZE)
-            )
+            ),
+            pairsLeft = 1,
+            totalPairs = 3
         ),
         doneSorting = {},
         onButtonClick = { _, _, _ -> }

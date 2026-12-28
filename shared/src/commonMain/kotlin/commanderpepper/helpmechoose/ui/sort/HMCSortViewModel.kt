@@ -113,7 +113,9 @@ class HMCSortViewModel(
     private fun show(pair: Comparison) {
         _hmcSortUIState.value = HMCSortUIState.Success(
             hmcSortUI = HMCSortUI(listId = listId, keyOne = pair.first, keyTwo = pair.second),
-            ranking = rankItems(pairs)
+            ranking = rankItems(pairs),
+            pairsLeft = remaining.size,
+            totalPairs = pairs.size
         )
     }
 }
@@ -125,6 +127,17 @@ sealed class HMCSortUIState(){
     object Error: HMCSortUIState()
     object DoneSorting: HMCSortUIState()
 
-    /** The pair to ask, and every item ranked by this sort's answers so far. */
-    data class Success(val hmcSortUI: HMCSortUI, val ranking: List<RankedItem>): HMCSortUIState()
+    /**
+     * The pair to ask, and every item ranked by this sort's answers so far. [pairsLeft] counts the
+     * pair on screen and the ones after it in this sort; [totalPairs] is every pair of the list.
+     */
+    data class Success(
+        val hmcSortUI: HMCSortUI,
+        val ranking: List<RankedItem>,
+        val pairsLeft: Int = 0,
+        val totalPairs: Int = 0
+    ): HMCSortUIState() {
+        /** How far through the whole list: 0 with nothing answered, 1 with every pair answered. */
+        val progress: Float get() = if (totalPairs == 0) 1f else (totalPairs - pairsLeft).toFloat() / totalPairs
+    }
 }
