@@ -108,6 +108,8 @@ class SortChoiceTest {
         waitUntilDoesNotExist(hasText(sheetText))
         onNode(hasText("Juice") and hasClickAction()).assertDoesNotExist()
         onNodeWithText("1 pt").assertExists()
+        // Two of the three pairs are left
+        onNodeWithText("2 pairs left").assertExists()
     }
 
     @Test
@@ -120,11 +122,13 @@ class SortChoiceTest {
         onNodeWithText("Start over").performClick()
 
         waitForPair("Coffee", "Juice")
+        onNodeWithText("3 pairs left").assertExists()
         // Nothing answered yet: the old answer is still saved
         assertEquals(1, answeredPairs())
 
         onNode(hasText("Coffee") and hasClickAction()).performClick()
         waitForPair("Coffee", "Tea")
+        onNodeWithText("2 pairs left").assertExists()
         // The old answer (Juice) was replaced by the new one (Coffee), and nothing else is answered
         assertEquals(1, answeredPairs())
         assertEquals(

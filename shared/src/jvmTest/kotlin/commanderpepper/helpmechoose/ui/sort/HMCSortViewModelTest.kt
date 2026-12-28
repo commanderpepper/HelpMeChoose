@@ -199,6 +199,33 @@ class HMCSortViewModelTest {
         )
     }
 
+    private val HMCSortUIState.countdown get() = (this as HMCSortUIState.Success).let { it.pairsLeft to it.progress }
+
+    @Test
+    fun `starting over counts down every pair while the progress fills`() = runTest {
+        createList("Chips", "Cookies", "Pretzels")
+        val viewModel = viewModel()
+
+        assertEquals(3 to 0f, viewModel.hmcSortUIState.first { it.pair() == pair("Chips", "Cookies") }.countdown)
+        viewModel.answer("Chips", "Cookies", Answer.FIRST)
+        assertEquals(2 to 1f / 3, viewModel.hmcSortUIState.first { it.pair() == pair("Chips", "Pretzels") }.countdown)
+        viewModel.answer("Chips", "Pretzels", Answer.FIRST)
+        assertEquals(1 to 2f / 3, viewModel.hmcSortUIState.first { it.pair() == pair("Cookies", "Pretzels") }.countdown)
+
+        viewModel.answer("Cookies", "Pretzels", Answer.FIRST)
+        viewModel.hmcSortUIState.first { it == HMCSortUIState.DoneSorting }
+    }
+
+    @Test
+    fun `continuing counts only the pairs left, with the progress already part filled`() = runTest {
+        createList("Chips", "Cookies", "Pretzels")
+        repository.saveAnswer(LIST_ID, Comparison("Chips", "Cookies", Answer.FIRST))
+
+        val state = viewModel(resume = true).hmcSortUIState.first { it is HMCSortUIState.Success }
+
+        assertEquals(2 to 1f / 3, state.countdown)
+    }
+
     private companion object {
         const val LIST_ID = "list-1"
     }

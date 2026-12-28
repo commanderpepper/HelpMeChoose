@@ -33,6 +33,10 @@
     <string name="neither">Neither</string>
     <string name="shortcut_key">Shortcut: %1$s</string>
     <string name="ranking_so_far">Ranking so far</string>
+    <plurals name="pairs_left">
+        <item quantity="one">%1$d pair left</item>
+        <item quantity="other">%1$d pairs left</item>
+    </plurals>
 
     <!-- Continue sorting or start over -->
     <string name="continue_sorting">Continue sorting</string>
