@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -45,5 +46,32 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "commanderpepper.helpmechoose.MainKt"
+
+        // Installers: ./gradlew :desktopApp:packageDistributionForCurrentOS builds the one for this OS
+        nativeDistributions {
+            targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
+            packageName = "HelpMeChoose"
+            // Keep in step with androidApp's versionName. Installers need MAJOR.MINOR.PATCH.
+            packageVersion = "2.0.0"
+            description = "Rank a list by choosing between pairs of items"
+            vendor = "commanderpepper"
+            // From ./gradlew :desktopApp:suggestRuntimeModules: what the bundled Java runtime needs beyond the basics
+            modules("java.instrument", "jdk.unsupported")
+
+            windows {
+                iconFile.set(project.file("icons/icon.ico"))
+                menu = true
+                shortcut = true
+                // Fixed, so a newer installer upgrades an installed copy instead of adding a second one
+                upgradeUuid = "2fc7946e-b23a-40a2-a10c-65bcdd5c155a"
+            }
+            macOS {
+                iconFile.set(project.file("icons/icon.icns"))
+                bundleID = "commanderpepper.helpmechoose"
+            }
+            linux {
+                iconFile.set(project.file("src/main/resources/icon.png"))
+            }
+        }
     }
 }
