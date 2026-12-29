@@ -67,7 +67,7 @@ class DesktopNavigationTest {
         assertNoNavigationIcon()
 
         // New List gets a close icon, which leaves without saving
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
         waitUntilExactlyOneExists(hasContentDescription("Close"))
         onNodeWithContentDescription("Back").assertDoesNotExist()
         onNodeWithContentDescription("Close").performClick()
@@ -129,12 +129,12 @@ class DesktopNavigationTest {
     }
 
     private fun ComposeUiTest.createDrinksList() {
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithText("Save").performClick()
-        // Saving opens the new list; these tests start from home
-        waitUntilExactlyOneExists(hasText("Sort Drinks"))
-        onNodeWithContentDescription("Back").performClick()
+        // Saving starts sorting the new list; these tests start from home, so close Sort
+        waitUntilExactlyOneExists(hasText("Which do you like better?"))
+        onNodeWithContentDescription("Close").performClick()
         waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 

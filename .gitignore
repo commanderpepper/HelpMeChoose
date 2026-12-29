@@ -15,3 +15,4 @@ local.properties
 .gradle/wrapper
 /keystore.properties
 /androidApp/android.jks
+.kotlin/

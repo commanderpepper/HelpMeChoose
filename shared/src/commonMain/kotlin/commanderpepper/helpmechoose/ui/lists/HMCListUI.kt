@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun HMCListUI(
     modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
     hmcList: List<HMCItem>,
     onHMCClick: (String) -> Unit,
     onSortClick: (String) -> Unit,
@@ -63,9 +66,10 @@ fun HMCListUI(
 ) {
     LazyColumn(
         modifier = modifier,
+        state = state,
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
         // Room below the last card so the New List button doesn't cover its buttons
-        contentPadding = PaddingValues(bottom = 72.dp)
+        contentPadding = PaddingValues(bottom = 88.dp)
     ) {
         // Keyed by id so each card keeps its expanded state when lists are added or deleted
         items(items = hmcList, key = { it.id }) { item ->

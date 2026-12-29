@@ -1,5 +1,8 @@
 package commanderpepper.helpmechoose.ui.detail
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,12 +25,17 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +57,8 @@ import commanderpepper.helpmechoose.ui.sort.SortChoiceSheet
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Test tags for the podium steps, by place. */
@@ -60,12 +70,14 @@ object PodiumTags {
 fun HMCDetailUI(
     modifier: Modifier = Modifier,
     viewModel: HMCDetailViewModel = koinViewModel(),
+    reveal: Boolean = false,
     onSortClick: (listId: String, resume: Boolean) -> Unit
 ) {
     val hmcDetailUIState = viewModel.hmcDetailUIState.collectAsStateWithLifecycle()
     HMCDetailUI(
         modifier = modifier,
         hmcDetailUIState = hmcDetailUIState.value,
+        reveal = reveal,
         onSortClick = onSortClick
     )
 }
@@ -74,6 +86,7 @@ fun HMCDetailUI(
 fun HMCDetailUI(
     modifier: Modifier = Modifier,
     hmcDetailUIState: HMCDetailUIState,
+    reveal: Boolean = false,
     onSortClick: (listId: String, resume: Boolean) -> Unit
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -100,6 +113,7 @@ fun HMCDetailUI(
 
             is HMCDetailUIState.Success -> {
                 val list = hmcDetailUIState.hmcDetailList
+                val podiumReveal = rememberPodiumReveal(play = reveal)
                 // The continue-or-start-over sheet, for a sort left part way through
                 var showSortChoice by remember { mutableStateOf(false) }
                 if (showSortChoice) {
@@ -125,15 +139,23 @@ fun HMCDetailUI(
                             modifier = Modifier.padding(top = 16.dp),
                             first = list.first,
                             second = list.second,
-                            third = list.third
+                            third = list.third,
+                            reveal = podiumReveal
                         )
                     }
                     if (list.rest.isNotEmpty()) {
-                        item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
+                        item {
+                            HorizontalDivider(modifier = Modifier.revealRest(podiumReveal).padding(vertical = 8.dp))
+                        }
                     }
                     list.rest.forEach { placing ->
                         items(items = placing.names, key = { it }) { name ->
-                            PlaceRow(place = placing.place, name = name, points = placing.points)
+                            PlaceRow(
+                                modifier = Modifier.revealRest(podiumReveal),
+                                place = placing.place,
+                                name = name,
+                                points = placing.points
+                            )
                         }
                     }
                 }
@@ -153,15 +175,21 @@ fun HMCDetailUI(
 
 /** The podium, Olympic style: 2nd on the left, 1st raised in the middle, 3rd on the right. */
 @Composable
-private fun Podium(modifier: Modifier = Modifier, first: Placing?, second: Placing?, third: Placing?) {
+private fun Podium(
+    modifier: Modifier = Modifier,
+    first: Placing?,
+    second: Placing?,
+    third: Placing?,
+    reveal: PodiumReveal
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        PodiumStep(Modifier.weight(1f), place = 2, placing = second, Trophy.SILVER, Res.string.place_second, 88.dp)
-        PodiumStep(Modifier.weight(1f), place = 1, placing = first, Trophy.GOLD, Res.string.place_first, 120.dp)
-        PodiumStep(Modifier.weight(1f), place = 3, placing = third, Trophy.BRONZE, Res.string.place_third, 64.dp)
+        PodiumStep(Modifier.weight(1f), place = 2, placing = second, Trophy.SILVER, Res.string.place_second, 88.dp, rise = { reveal.second.value })
+        PodiumStep(Modifier.weight(1f), place = 1, placing = first, Trophy.GOLD, Res.string.place_first, 120.dp, rise = { reveal.first.value })
+        PodiumStep(Modifier.weight(1f), place = 3, placing = third, Trophy.BRONZE, Res.string.place_third, 64.dp, rise = { reveal.third.value })
     }
 }
 
@@ -176,7 +204,8 @@ private fun PodiumStep(
     placing: Placing?,
     trophy: Trophy,
     label: StringResource,
-    height: Dp
+    height: Dp,
+    rise: () -> Float
 ) {
     Column(
         modifier = modifier
@@ -186,28 +215,44 @@ private fun PodiumStep(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (placing != null) {
-            TrophyIcon(trophy = trophy, modifier = Modifier.size(32.dp))
-            Spacer(modifier = Modifier.height(4.dp))
-            placing.names.forEach { name ->
+            Column(
+                modifier = Modifier.graphicsLayer {
+                    // Pop in over the last fifth of the block's rise
+                    val landed = ((rise() - 0.8f) / 0.2f).coerceIn(0f, 1f)
+                    alpha = landed
+                    scaleX = 0.6f + 0.4f * landed
+                    scaleY = 0.6f + 0.4f * landed
+                },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                TrophyIcon(trophy = trophy, modifier = Modifier.size(32.dp))
+                Spacer(modifier = Modifier.height(4.dp))
+                placing.names.forEach { name ->
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = pluralStringResource(Res.plurals.points, placing.points, placing.points),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.height(8.dp))
             }
-            Text(
-                text = pluralStringResource(Res.plurals.points, placing.points, placing.points),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(8.dp))
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(height)
+                .graphicsLayer {
+                    // Grow up from the floor
+                    scaleY = rise()
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                }
                 .background(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
@@ -219,10 +264,58 @@ private fun PodiumStep(
     }
 }
 
+/**
+ * How far each part of the reveal has got, from 0 to 1: the 3rd, 2nd and 1st place blocks, then the
+ * rest of the list. Everything starts at 1 (fully shown) unless the reveal is playing.
+ */
+@Stable
+private class PodiumReveal(play: Boolean) {
+    private val start = if (play) 0f else 1f
+    val third = Animatable(start)
+    val second = Animatable(start)
+    val first = Animatable(start)
+    val rest = Animatable(start)
+
+    /** Medal-ceremony order: 3rd, then 2nd, then 1st, then the rest. */
+    val inOrder = listOf(third, second, first, rest)
+}
+
+/** Time between one part of the reveal starting and the next. */
+private const val RevealStaggerMillis = 350L
+private const val RevealPartMillis = 450
+
+/**
+ * Plays the podium reveal once, if [play]. It isn't replayed after a configuration change such as
+ * rotating, or when coming back to the screen.
+ */
+@Composable
+private fun rememberPodiumReveal(play: Boolean): PodiumReveal {
+    var played by rememberSaveable { mutableStateOf(!play) }
+    val reveal = remember { PodiumReveal(play = !played) }
+    LaunchedEffect(Unit) {
+        if (played) return@LaunchedEffect
+        played = true
+        reveal.inOrder.forEachIndexed { index, part ->
+            launch {
+                delay(index * RevealStaggerMillis)
+                part.animateTo(1f, tween(RevealPartMillis, easing = FastOutSlowInEasing))
+            }
+        }
+    }
+    return reveal
+}
+
+/** Fades and slides the rest of the list in once the podium is up. */
+private fun Modifier.revealRest(reveal: PodiumReveal) = graphicsLayer {
+    val shown = reveal.rest.value
+    alpha = shown
+    translationY = (1f - shown) * 24.dp.toPx()
+}
+
 /** A place after 3rd. Items sharing a place show the same number. */
 @Composable
-private fun PlaceRow(place: Int, name: String, points: Int) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+private fun PlaceRow(modifier: Modifier = Modifier, place: Int, name: String, points: Int) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             modifier = Modifier.width(40.dp),
             text = place.toString(),

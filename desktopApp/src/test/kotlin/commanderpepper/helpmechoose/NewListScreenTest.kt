@@ -67,7 +67,7 @@ class NewListScreenTest {
     @Test
     fun saveIsInTheTopBarAndOnlyEnabledForAValidList() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
 
         waitUntilExactlyOneExists(hasText("New list"))
         onNodeWithText("Save").assertIsNotEnabled()
@@ -82,17 +82,17 @@ class NewListScreenTest {
         onNodeWithText("Add at least 2 items to compare").assertDoesNotExist()
 
         onNodeWithText("Save").performClick()
-        // Saving opens the new list, in place of New List: Back goes home
-        waitUntilExactlyOneExists(hasText("Sort Drinks"))
+        // Saving starts sorting the new list, in place of New List: closing Sort goes home
+        waitUntilExactlyOneExists(hasText("Which do you like better?"))
         onNodeWithText("New list").assertDoesNotExist()
-        onNodeWithContentDescription("Back").performClick()
+        onNodeWithContentDescription("Close").performClick()
         waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 
     @Test
     fun pressingEnterAddsTheItemAndKeepsTypingInTheAddRow() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
         waitUntilExactlyOneExists(hasText("New list"))
 
         val addRow = onNodeWithTag(NewListTags.ADD_ITEM)
@@ -111,7 +111,7 @@ class NewListScreenTest {
     @Test
     fun aRepeatedItemIsFlaggedAndNotAdded() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
 
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithTag(NewListTags.ADD_ITEM).performTextInput("tea")
@@ -125,7 +125,7 @@ class NewListScreenTest {
     @Test
     fun removingAnItemCanMakeTheListTooShort() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
 
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithText("Save").assertIsEnabled()

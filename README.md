@@ -14,8 +14,8 @@ The desktop app shares the same screens and code. Here it's in dark mode, with t
 
 ## How it works
 
-1. Create a list with a name and at least two different items. Saving opens the new list.
-2. Sort it: the app shows every pair of items once. Pick the one you prefer, or "Neither". The ranking so far updates below the buttons as you answer.
+1. Create a list with a name and at least two different items. Saving starts sorting it.
+2. Sort it: the app shows every pair of items once. Pick the one you prefer, or "Neither". The ranking so far updates below the buttons as you answer. When you finish, the results open on a podium.
 3. Each choice gives the preferred item +1 and the other −1; "Neither" changes nothing. Items are ranked by total points, and the top three stand on a podium with gold, silver and bronze trophies. Tied items share a place, Olympic style: two items tied for 1st means there's no 2nd.
 
 You can sort a list again at any time. If you left a sort part way through, Sort asks whether to continue where you stopped or start over. Starting over replaces the old answers once you answer the first pair, so opening it by mistake loses nothing.

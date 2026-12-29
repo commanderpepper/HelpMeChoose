@@ -22,6 +22,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.app_name
 import commanderpepper.helpmechoose.resources.back
@@ -132,20 +133,26 @@ private fun AppContent() {
             }
             composable<NewListRoute> {
                 HMCNewListUI(onListCreated = { listId ->
-                    // Open the new list in place of New List, so Back from it goes home
-                    navController.navigate(DetailRoute(listId)) {
+                    // Start sorting the new list in place of New List, so closing Sort goes home
+                    navController.navigate(SortRoute(listId)) {
                         popUpTo<NewListRoute> { inclusive = true }
                     }
                 })
             }
-            composable<DetailRoute> {
-                HMCDetailUI(onSortClick = { listId, resume ->
+            composable<DetailRoute> { entry ->
+                HMCDetailUI(reveal = entry.toRoute<DetailRoute>().reveal, onSortClick = { listId, resume ->
                     navController.navigate(SortRoute(listId, resume))
                 })
             }
-            composable<SortRoute> {
+            composable<SortRoute> { entry ->
+                val listId = entry.toRoute<SortRoute>().listId
                 HMCSortListUI(doneSorting = {
-                    navController.navigateUp()
+                    // Show the results in place of Sort. If Sort was opened from this list's Detail,
+                    // replace that too, so Back goes home rather than to a second copy of it.
+                    val fromDetail = navController.previousBackStackEntry?.destination?.hasRoute<DetailRoute>() == true
+                    navController.navigate(DetailRoute(listId, reveal = true)) {
+                        if (fromDetail) popUpTo<DetailRoute> { inclusive = true } else popUpTo<SortRoute> { inclusive = true }
+                    }
                 })
             }
         }

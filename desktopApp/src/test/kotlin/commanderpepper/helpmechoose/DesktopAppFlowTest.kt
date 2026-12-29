@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -85,15 +86,12 @@ class DesktopAppFlowTest {
             setContent { App() }
 
             waitUntilExactlyOneExists(hasText("Add a list!"))
-            onNodeWithText("New List").performClick()
+            onNodeWithContentDescription("New List").performClick()
 
             fillNewList("Drinks", "Tea", "Coffee", "Juice")
             onNodeWithText("Save").performClick()
 
-            // Saving opens the new list's detail screen: sort it from there
-            waitUntilExactlyOneExists(hasText("Sort Drinks"))
-            onNodeWithText("Sort Drinks").performClick()
-
+            // Saving starts sorting the new list straight away
             // Pairs come in key order (Coffee/Juice, Tea/Coffee, Tea/Juice). Prefer Juice over Coffee,
             // Coffee over Tea and Juice over Tea, giving Juice 2, Coffee 0, Tea -2
             waitUntilExactlyOneExists(hasText("Which do you like better?"))

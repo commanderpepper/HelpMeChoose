@@ -20,6 +20,7 @@
 
     <!-- New list -->
     <string name="new_list">New list</string>
+    <string name="new_list_button">New List</string>
     <string name="save">Save</string>
     <string name="list_name">List name</string>
     <string name="items">Items</string>
@@ -33,6 +34,8 @@
     <string name="neither">Neither</string>
     <string name="shortcut_key">Shortcut: %1$s</string>
     <string name="ranking_so_far">Ranking so far</string>
+    <string name="moved_up">Moved up</string>
+    <string name="moved_down">Moved down</string>
     <plurals name="pairs_left">
         <item quantity="one">%1$d pair left</item>
         <item quantity="other">%1$d pairs left</item>
