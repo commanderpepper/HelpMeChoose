@@ -11,6 +11,9 @@ plugins {
 }
 
 kotlin {
+    // Compiles with JDK 17 on every machine, so the output doesn't depend on the local JDK
+    jvmToolchain(17)
+
     compilerOptions {
         // Room's generated database constructor is an expect/actual object
         freeCompilerArgs.add("-Xexpect-actual-classes")
@@ -33,11 +36,7 @@ kotlin {
         }
     }
 
-    jvm {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
-    }
+    jvm()
 
     sourceSets {
         commonMain.dependencies {
@@ -68,9 +67,9 @@ kotlin {
             implementation(libs.sqlite.bundled)
         }
         jvmTest.dependencies {
-            implementation(libs.junit.junit)
+            implementation(libs.junit)
             implementation(libs.coroutines.test)
-            implementation(libs.turbine.turbine)
+            implementation(libs.turbine)
         }
     }
 }
