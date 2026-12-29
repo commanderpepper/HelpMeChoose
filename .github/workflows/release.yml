@@ -1,6 +1,6 @@
 name: Release
 
-# Builds a signed release APK and app bundle. Pushing a tag such as v2.1 also publishes them as a
+# Builds a signed release APK and app bundle. Pushing a tag such as v3.1.2 also publishes them as a
 # GitHub Release; starting the workflow by hand (Actions > Release > Run workflow) only attaches them
 # to the run.
 #
@@ -29,18 +29,14 @@ jobs:
     permissions:
       # Creating the GitHub Release
       contents: write
+    env:
+      # A tag build takes its version from the tag; a manual run uses the nearest tag, plus -dev
+      APP_VERSION_ARG: ${{ startsWith(github.ref, 'refs/tags/') && format('-PappVersion={0}', github.ref_name) || '' }}
     steps:
+      # The full history and tags, so a manual run can find the nearest tag
       - uses: actions/checkout@v7
-
-      # A tag such as v2.1 must match the app's versionName, so the release and the app agree
-      - name: Check the tag matches versionName
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' androidApp/build.gradle.kts)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $version in androidApp/build.gradle.kts"
-            exit 1
-          fi
+        with:
+          fetch-depth: 0
 
       # Without the secrets the build would still pass, but with an unsigned APK
       - name: Check the signing secrets are set
@@ -84,7 +80,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Build the release APK and app bundle
-        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease --console=plain
+        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease $APP_VERSION_ARG --console=plain
 
       # Fails if the APK came out unsigned, or signed with the wrong key
       - name: Verify the APK's signature
@@ -94,7 +90,7 @@ jobs:
 
       - name: Name the files after the version
         run: |
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' androidApp/build.gradle.kts)
+          version=$(./gradlew -q printVersion $APP_VERSION_ARG --console=plain)
           mkdir -p release
           cp androidApp/build/outputs/apk/release/androidApp-release.apk "release/HelpMeChoose-$version.apk"
           cp androidApp/build/outputs/bundle/release/androidApp-release.aab "release/HelpMeChoose-$version.aab"

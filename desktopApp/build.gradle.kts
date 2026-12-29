@@ -44,8 +44,8 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "HelpMeChoose"
-            // Keep in step with androidApp's versionName. Installers need MAJOR.MINOR.PATCH.
-            packageVersion = "2.0.0"
+            // From the git tag: see the root build.gradle.kts
+            packageVersion = rootProject.extra["appPackageVersion"] as String
             description = "Rank a list by choosing between pairs of items"
             vendor = "commanderpepper"
             // From ./gradlew :desktopApp:suggestRuntimeModules: what the bundled Java runtime needs beyond the basics

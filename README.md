@@ -111,14 +111,16 @@ keyPassword=...
 | `KEY_ALIAS` | The key's alias |
 | `KEY_PASSWORD` | The key's password |
 
-To publish a release, set `versionName` (and raise `versionCode`) in `androidApp/build.gradle.kts`, then push a matching tag:
+The app's version comes from git tags in the form `vMAJOR.MINOR.PATCH`, so there's no version number to edit in the build files. To publish a release, push a tag:
 
 ```sh
-git tag v2.1
-git push origin v2.1
+git tag v3.0.0
+git push origin v3.0.0
 ```
 
-The workflow checks that the tag matches `versionName` and that the APK is signed. It then creates a GitHub Release for the tag with `HelpMeChoose-<version>.apk` and `.aab` attached. To build a signed APK and bundle without publishing, start the workflow from **Actions → Release → Run workflow**; the files are attached to that run instead.
+The tag sets the Android `versionName` (3.0.0), the Android `versionCode` (MAJOR × 10000 + MINOR × 100 + PATCH, so 30000) and the desktop installers' version. The minor and patch numbers can go up to 99. The workflow checks the APK is signed, then creates a GitHub Release for the tag with `HelpMeChoose-<version>.apk` and `.aab` attached. To build a signed APK and bundle without publishing, start the workflow from **Actions → Release → Run workflow**; the files are attached to that run instead.
+
+Builds without a tag (Android Studio, `./gradlew`) use the nearest tag from `git describe`, with `-dev` added when the commit isn't the tagged one, such as `3.0.0-dev`. Before the first tag, and in the Build workflow (which checks out without tags), they're `0.0.0-dev`, with desktop installers at 1.0.0. `./gradlew -q printVersion` shows the version a build would get.
 
 ## Tests
 
