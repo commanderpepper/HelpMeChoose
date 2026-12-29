@@ -10,9 +10,9 @@ data object HomeRoute
 @Serializable
 data object NewListRoute
 
-/** Ranked results for one list. */
+/** Ranked results for one list, raising the podium into place if [reveal] (straight after a sort). */
 @Serializable
-data class DetailRoute(val listId: String)
+data class DetailRoute(val listId: String, val reveal: Boolean = false)
 
 /** Pairwise sorting for one list: continuing where a sort was left off if [resume], else starting over. */
 @Serializable
