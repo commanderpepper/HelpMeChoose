@@ -102,7 +102,7 @@ keyPassword=...
 
 ### Signed releases
 
-`.github/workflows/release.yml` builds a signed release APK and app bundle on GitHub Actions. It recreates `keystore.properties` from four repository secrets (**Settings → Secrets and variables → Actions**):
+`.github/workflows/release.yml` builds a signed release APK and app bundle, and the Windows installer (`.msi`), on GitHub Actions. It recreates `keystore.properties` from four repository secrets (**Settings → Secrets and variables → Actions**):
 
 | Secret | Value |
 |---|---|
@@ -118,7 +118,7 @@ git tag v3.0.0
 git push origin v3.0.0
 ```
 
-The tag sets the Android `versionName` (3.0.0), the Android `versionCode` (MAJOR × 10000 + MINOR × 100 + PATCH, so 30000) and the desktop installers' version. The minor and patch numbers can go up to 99. The workflow checks the APK is signed, then creates a GitHub Release for the tag with `HelpMeChoose-<version>.apk` and `.aab` attached. To build a signed APK and bundle without publishing, start the workflow from **Actions → Release → Run workflow**; the files are attached to that run instead.
+The tag sets the Android `versionName` (3.0.0), the Android `versionCode` (MAJOR × 10000 + MINOR × 100 + PATCH, so 30000) and the desktop installers' version. The minor and patch numbers can go up to 99. The workflow checks the APK is signed. Once the Android and Windows builds have both passed, it creates a GitHub Release for the tag with `HelpMeChoose-<version>.apk`, `.aab` and `.msi` attached. The installer isn't code-signed, so Windows warns before running it. To build all three without publishing, start the workflow from **Actions → Release → Run workflow**; the files are attached to that run instead.
 
 Builds without a tag (Android Studio, `./gradlew`) use the nearest tag from `git describe`, with `-dev` added when the commit isn't the tagged one, such as `3.0.0-dev`. Before the first tag, and in the Build workflow (which checks out without tags), they're `0.0.0-dev`, with desktop installers at 1.0.0. `./gradlew -q printVersion` shows the version a build would get.
 
