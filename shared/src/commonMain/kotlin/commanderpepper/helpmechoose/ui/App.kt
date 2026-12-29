@@ -1,28 +1,46 @@
 package commanderpepper.helpmechoose.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import androidx.window.core.layout.WindowSizeClass
 import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.app_name
 import commanderpepper.helpmechoose.resources.back
@@ -30,9 +48,11 @@ import commanderpepper.helpmechoose.resources.close
 import commanderpepper.helpmechoose.resources.ic_arrow_back
 import commanderpepper.helpmechoose.resources.ic_close
 import commanderpepper.helpmechoose.resources.new_list
+import commanderpepper.helpmechoose.resources.pick_a_list
 import commanderpepper.helpmechoose.resources.save
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUI
 import commanderpepper.helpmechoose.ui.home.HMCHomeUI
+import commanderpepper.helpmechoose.ui.home.HMCHomeViewModel
 import commanderpepper.helpmechoose.ui.navigation.DetailRoute
 import commanderpepper.helpmechoose.ui.navigation.HomeRoute
 import commanderpepper.helpmechoose.ui.navigation.NewListRoute
@@ -46,6 +66,15 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+
+/** Test tags for the two-pane layout. */
+object AppTags {
+    const val HOME_PANE = "home-pane"
+    const val PLACEHOLDER = "pick-a-list"
+}
+
+/** Width of Home's pane when it sits beside another screen. */
+private val HomePaneWidth = 360.dp
 
 /**
  * The top bar's navigation icon. Screens you move to get a back arrow; tasks you finish or abandon
@@ -63,98 +92,222 @@ private fun navigationIconFor(destination: NavDestination): NavigationIcon? = wh
     else -> null
 }
 
-/** The whole app: theme, top bar and navigation between the four screens. Shared by Android and desktop. */
+/** The list open in Detail or Sort, if any. */
+private fun NavBackStackEntry.openListId(): String? = when {
+    destination.hasRoute<DetailRoute>() -> toRoute<DetailRoute>().listId
+    destination.hasRoute<SortRoute>() -> toRoute<SortRoute>().listId
+    else -> null
+}
+
+/**
+ * The whole app: theme, top bar and navigation between the four screens. Shared by Android and desktop.
+ *
+ * On a wide window (840dp and up: tablets, unfolded foldables, wide desktop windows) Home stays on
+ * the left and the other screens open beside it. [twoPanes] forces one layout or the other, for
+ * tests; null decides from the window's width.
+ */
 @Composable
-fun App() {
+fun App(twoPanes: Boolean? = null) {
     HMCTheme {
-        AppContent()
+        AppContent(
+            twoPanes = twoPanes ?: currentWindowAdaptiveInfoV2().windowSizeClass
+                .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+        )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * One back stack, the same shape in both layouts, so resizing the window or unfolding a foldable
+ * only changes how it's shown. With two panes, Home has a pane of its own and the back stack is
+ * shown beside it; where the back stack is at Home, that pane shows a placeholder instead.
+ */
 @Composable
-private fun AppContent() {
+private fun AppContent(twoPanes: Boolean) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    val isNewList = backStackEntry?.destination?.hasRoute<NewListRoute>() == true
-                    Text(text = stringResource(if (isNewList) Res.string.new_list else Res.string.app_name))
-                },
-                actions = {
-                    val entry = backStackEntry ?: return@TopAppBar
-                    if (entry.destination.hasRoute<NewListRoute>()) {
-                        // Same ViewModel as the New List screen: both are scoped to its back stack entry
-                        val newList = koinViewModel<HMCNewListViewModel>(viewModelStoreOwner = entry)
-                        val state by newList.state.collectAsStateWithLifecycle()
-                        TextButton(onClick = newList::save, enabled = state.canSave) {
-                            Text(text = stringResource(Res.string.save))
-                        }
-                    }
-                },
-                navigationIcon = {
-                    val entry = backStackEntry ?: return@TopAppBar
-                    val icon = navigationIconFor(entry.destination) ?: return@TopAppBar
-                    // Ignores taps while the screen is animating away, so a double tap can't go back twice
-                    IconButton(onClick = dropUnlessResumed(lifecycleOwner = entry) { navController.navigateUp() }) {
-                        Icon(
-                            painter = painterResource(icon.drawable),
-                            contentDescription = stringResource(icon.label)
-                        )
-                    }
+    if (twoPanes) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                modifier = Modifier.width(HomePaneWidth).fillMaxHeight().testTag(AppTags.HOME_PANE),
+                topBar = { PaneTopBar(entry = null, navController = navController, sides = WindowInsetsSides.Start) },
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
+            ) { innerPadding ->
+                // Shares Home's ViewModel with the back stack's Home entry, which is always at its bottom
+                val homeEntry = backStackEntry?.let { navController.homeEntry() }
+                if (homeEntry != null) {
+                    Home(
+                        modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+                        navController = navController,
+                        viewModel = koinViewModel(viewModelStoreOwner = homeEntry),
+                        selectedListId = backStackEntry?.openListId()
+                    )
                 }
-            )
-        },
-        // safeDrawing includes the keyboard, so content and bottom buttons move above it
-        contentWindowInsets = WindowInsets.safeDrawing
-    ) { innerPadding ->
-        NavHost(
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
-            navController = navController,
-            startDestination = HomeRoute
-        ) {
-            composable<HomeRoute> {
-                HMCHomeUI(
-                    onHMCClick = { listId ->
-                        navController.navigate(DetailRoute(listId))
-                    },
-                    onAddClick = {
-                        navController.navigate(NewListRoute)
-                    },
-                    onSortClick = { listId, resume ->
-                        navController.navigate(SortRoute(listId, resume))
-                    }
+            }
+            VerticalDivider()
+            Scaffold(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                topBar = {
+                    PaneTopBar(
+                        entry = backStackEntry,
+                        navController = navController,
+                        sides = WindowInsetsSides.End,
+                        // Home is right beside it, so Detail needs no back arrow
+                        showBack = false,
+                        showAppName = false
+                    )
+                },
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
+            ) { innerPadding ->
+                AppNavHost(
+                    modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+                    navController = navController,
+                    twoPanes = true
                 )
             }
-            composable<NewListRoute> {
-                HMCNewListUI(onListCreated = { listId ->
-                    // Start sorting the new list in place of New List, so closing Sort goes home
-                    navController.navigate(SortRoute(listId)) {
-                        popUpTo<NewListRoute> { inclusive = true }
-                    }
-                })
+        }
+    } else {
+        Scaffold(
+            topBar = {
+                PaneTopBar(
+                    entry = backStackEntry,
+                    navController = navController,
+                    sides = WindowInsetsSides.Horizontal
+                )
+            },
+            // safeDrawing includes the keyboard, so content and bottom buttons move above it
+            contentWindowInsets = WindowInsets.safeDrawing
+        ) { innerPadding ->
+            AppNavHost(
+                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+                navController = navController,
+                twoPanes = false
+            )
+        }
+    }
+}
+
+/** The Home entry at the bottom of the back stack, once the graph is set up. */
+private fun NavHostController.homeEntry(): NavBackStackEntry? =
+    runCatching { getBackStackEntry<HomeRoute>() }.getOrNull()
+
+/**
+ * A top bar for the screen in [entry]: its title, its back or close icon, and New List's Save. With
+ * no entry it's just the app's name, for Home's own pane. [sides] limits the window insets it pads
+ * for to the edges of the window it touches.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PaneTopBar(
+    entry: NavBackStackEntry?,
+    navController: NavHostController,
+    sides: WindowInsetsSides,
+    showBack: Boolean = true,
+    showAppName: Boolean = true
+) {
+    TopAppBar(
+        windowInsets = TopAppBarDefaults.windowInsets.only(sides + WindowInsetsSides.Top),
+        title = {
+            val isNewList = entry?.destination?.hasRoute<NewListRoute>() == true
+            when {
+                isNewList -> Text(text = stringResource(Res.string.new_list))
+                showAppName -> Text(text = stringResource(Res.string.app_name))
             }
-            composable<DetailRoute> { entry ->
-                HMCDetailUI(reveal = entry.toRoute<DetailRoute>().reveal, onSortClick = { listId, resume ->
-                    navController.navigate(SortRoute(listId, resume))
-                })
+        },
+        actions = {
+            if (entry != null && entry.destination.hasRoute<NewListRoute>()) {
+                // Same ViewModel as the New List screen: both are scoped to its back stack entry
+                val newList = koinViewModel<HMCNewListViewModel>(viewModelStoreOwner = entry)
+                val state by newList.state.collectAsStateWithLifecycle()
+                TextButton(onClick = newList::save, enabled = state.canSave) {
+                    Text(text = stringResource(Res.string.save))
+                }
             }
-            composable<SortRoute> { entry ->
-                val listId = entry.toRoute<SortRoute>().listId
-                HMCSortListUI(doneSorting = {
-                    // Show the results in place of Sort. If Sort was opened from this list's Detail,
-                    // replace that too, so Back goes home rather than to a second copy of it.
-                    val fromDetail = navController.previousBackStackEntry?.destination?.hasRoute<DetailRoute>() == true
-                    navController.navigate(DetailRoute(listId, reveal = true)) {
-                        if (fromDetail) popUpTo<DetailRoute> { inclusive = true } else popUpTo<SortRoute> { inclusive = true }
-                    }
-                })
+        },
+        navigationIcon = {
+            if (entry == null) return@TopAppBar
+            val icon = navigationIconFor(entry.destination) ?: return@TopAppBar
+            if (icon == NavigationIcon.BACK && !showBack) return@TopAppBar
+            // Ignores taps while the screen is animating away, so a double tap can't go back twice
+            IconButton(onClick = dropUnlessResumed(lifecycleOwner = entry) { navController.navigateUp() }) {
+                Icon(
+                    painter = painterResource(icon.drawable),
+                    contentDescription = stringResource(icon.label)
+                )
             }
         }
+    )
+}
+
+/** The back stack's screens. With [twoPanes], Home is in a pane of its own, so its place here shows a placeholder. */
+@Composable
+private fun AppNavHost(modifier: Modifier, navController: NavHostController, twoPanes: Boolean) {
+    NavHost(
+        modifier = modifier,
+        navController = navController,
+        startDestination = HomeRoute
+    ) {
+        composable<HomeRoute> {
+            if (twoPanes) Placeholder() else Home(navController = navController)
+        }
+        composable<NewListRoute> {
+            HMCNewListUI(onListCreated = { listId ->
+                // Start sorting the new list in place of New List, so closing Sort goes home
+                navController.navigate(SortRoute(listId)) {
+                    popUpTo<NewListRoute> { inclusive = true }
+                }
+            })
+        }
+        composable<DetailRoute> { entry ->
+            HMCDetailUI(reveal = entry.toRoute<DetailRoute>().reveal, onSortClick = { listId, resume ->
+                navController.navigate(SortRoute(listId, resume))
+            })
+        }
+        composable<SortRoute> { entry ->
+            val listId = entry.toRoute<SortRoute>().listId
+            HMCSortListUI(doneSorting = {
+                // Show the results in place of Sort. If Sort was opened from this list's Detail,
+                // replace that too, so Back goes home rather than to a second copy of it.
+                val fromDetail = navController.previousBackStackEntry?.destination?.hasRoute<DetailRoute>() == true
+                navController.navigate(DetailRoute(listId, reveal = true)) {
+                    if (fromDetail) popUpTo<DetailRoute> { inclusive = true } else popUpTo<SortRoute> { inclusive = true }
+                }
+            })
+        }
+    }
+}
+
+/**
+ * Home, opening each screen on top of Home itself. With two panes, Home stays visible, so opening
+ * one list after another replaces the screen beside it rather than piling them up behind it.
+ */
+@Composable
+private fun Home(
+    modifier: Modifier = Modifier,
+    navController: NavHostController,
+    viewModel: HMCHomeViewModel = koinViewModel(),
+    selectedListId: String? = null
+) {
+    fun open(route: Any) = navController.navigate(route) { popUpTo<HomeRoute>() }
+    HMCHomeUI(
+        modifier = modifier,
+        hmcHomeViewModel = viewModel,
+        selectedListId = selectedListId,
+        onHMCClick = { listId -> open(DetailRoute(listId)) },
+        onAddClick = { open(NewListRoute) },
+        onSortClick = { listId, resume -> open(SortRoute(listId, resume)) }
+    )
+}
+
+/** The second pane while nothing is open beside Home. */
+@Composable
+private fun Placeholder() {
+    Box(modifier = Modifier.fillMaxSize().padding(32.dp).testTag(AppTags.PLACEHOLDER), contentAlignment = Alignment.Center) {
+        Text(
+            text = stringResource(Res.string.pick_a_list),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }

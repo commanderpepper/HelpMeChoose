@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -65,7 +64,7 @@ class NewListScreenTest {
     }
 
     @Test
-    fun saveIsInTheTopBarAndOnlyEnabledForAValidList() = runComposeUiTest {
+    fun saveIsInTheTopBarAndOnlyEnabledForAValidList() = runPhoneSizedTest {
         setContent { App() }
         onNodeWithContentDescription("New List").performClick()
 
@@ -90,7 +89,7 @@ class NewListScreenTest {
     }
 
     @Test
-    fun pressingEnterAddsTheItemAndKeepsTypingInTheAddRow() = runComposeUiTest {
+    fun pressingEnterAddsTheItemAndKeepsTypingInTheAddRow() = runPhoneSizedTest {
         setContent { App() }
         onNodeWithContentDescription("New List").performClick()
         waitUntilExactlyOneExists(hasText("New list"))
@@ -109,7 +108,7 @@ class NewListScreenTest {
     }
 
     @Test
-    fun aRepeatedItemIsFlaggedAndNotAdded() = runComposeUiTest {
+    fun aRepeatedItemIsFlaggedAndNotAdded() = runPhoneSizedTest {
         setContent { App() }
         onNodeWithContentDescription("New List").performClick()
 
@@ -123,7 +122,7 @@ class NewListScreenTest {
     }
 
     @Test
-    fun removingAnItemCanMakeTheListTooShort() = runComposeUiTest {
+    fun removingAnItemCanMakeTheListTooShort() = runPhoneSizedTest {
         setContent { App() }
         onNodeWithContentDescription("New List").performClick()
 

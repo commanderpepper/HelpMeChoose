@@ -6,7 +6,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
@@ -73,7 +72,7 @@ class HomeListCardTest {
     }
 
     @Test
-    fun expandShowsTopThreeAndCollapseHidesThem() = runComposeUiTest {
+    fun expandShowsTopThreeAndCollapseHidesThem() = runPhoneSizedTest {
         setContent { App() }
 
         // Collapsed: just the name and the expand button
@@ -104,7 +103,7 @@ class HomeListCardTest {
     }
 
     @Test
-    fun deleteAsksFirstAndCancelKeepsTheList() = runComposeUiTest {
+    fun deleteAsksFirstAndCancelKeepsTheList() = runPhoneSizedTest {
         setContent { App() }
 
         waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
@@ -125,7 +124,7 @@ class HomeListCardTest {
     }
 
     @Test
-    fun tappingTheCardOpensTheList() = runComposeUiTest {
+    fun tappingTheCardOpensTheList() = runPhoneSizedTest {
         setContent { App() }
 
         waitUntilExactlyOneExists(hasText("Drinks"))
