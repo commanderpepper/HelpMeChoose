@@ -16,3 +16,7 @@ local.properties
 /keystore.properties
 /androidApp/android.jks
 .kotlin/
+/androidApp/release/
+*.jks
+*.keystore
+/helpmechoose

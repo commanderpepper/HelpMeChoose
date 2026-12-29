@@ -100,6 +100,26 @@ keyAlias=...
 keyPassword=...
 ```
 
+### Signed releases
+
+`.github/workflows/release.yml` builds a signed release APK and app bundle on GitHub Actions. It recreates `keystore.properties` from four repository secrets (**Settings → Secrets and variables → Actions**):
+
+| Secret | Value |
+|---|---|
+| `KEYSTORE_BASE64` | The keystore file, base64 encoded. In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("path\to\keystore.jks")) \| Set-Clipboard` |
+| `KEYSTORE_PASSWORD` | The keystore's password |
+| `KEY_ALIAS` | The key's alias |
+| `KEY_PASSWORD` | The key's password |
+
+To publish a release, set `versionName` (and raise `versionCode`) in `androidApp/build.gradle.kts`, then push a matching tag:
+
+```sh
+git tag v2.1
+git push origin v2.1
+```
+
+The workflow checks that the tag matches `versionName` and that the APK is signed. It then creates a GitHub Release for the tag with `HelpMeChoose-<version>.apk` and `.aab` attached. To build a signed APK and bundle without publishing, start the workflow from **Actions → Release → Run workflow**; the files are attached to that run instead.
+
 ## Tests
 
 ```sh
