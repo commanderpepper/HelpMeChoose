@@ -132,9 +132,9 @@ class DesktopNavigationTest {
         onNodeWithText("New List").performClick()
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithText("Save").performClick()
-        // Saving opens the new list; these tests start from home
-        waitUntilExactlyOneExists(hasText("Sort Drinks"))
-        onNodeWithContentDescription("Back").performClick()
+        // Saving starts sorting the new list; these tests start from home, so close Sort
+        waitUntilExactlyOneExists(hasText("Which do you like better?"))
+        onNodeWithContentDescription("Close").performClick()
         waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 

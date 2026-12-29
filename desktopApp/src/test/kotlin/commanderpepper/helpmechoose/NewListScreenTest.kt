@@ -82,10 +82,10 @@ class NewListScreenTest {
         onNodeWithText("Add at least 2 items to compare").assertDoesNotExist()
 
         onNodeWithText("Save").performClick()
-        // Saving opens the new list, in place of New List: Back goes home
-        waitUntilExactlyOneExists(hasText("Sort Drinks"))
+        // Saving starts sorting the new list, in place of New List: closing Sort goes home
+        waitUntilExactlyOneExists(hasText("Which do you like better?"))
         onNodeWithText("New list").assertDoesNotExist()
-        onNodeWithContentDescription("Back").performClick()
+        onNodeWithContentDescription("Close").performClick()
         waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
     }
 

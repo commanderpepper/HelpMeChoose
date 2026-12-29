@@ -133,8 +133,8 @@ private fun AppContent() {
             }
             composable<NewListRoute> {
                 HMCNewListUI(onListCreated = { listId ->
-                    // Open the new list in place of New List, so Back from it goes home
-                    navController.navigate(DetailRoute(listId)) {
+                    // Start sorting the new list in place of New List, so closing Sort goes home
+                    navController.navigate(SortRoute(listId)) {
                         popUpTo<NewListRoute> { inclusive = true }
                     }
                 })
