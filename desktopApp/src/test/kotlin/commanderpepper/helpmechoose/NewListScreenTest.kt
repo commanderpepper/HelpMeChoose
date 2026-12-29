@@ -67,7 +67,7 @@ class NewListScreenTest {
     @Test
     fun saveIsInTheTopBarAndOnlyEnabledForAValidList() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
 
         waitUntilExactlyOneExists(hasText("New list"))
         onNodeWithText("Save").assertIsNotEnabled()
@@ -92,7 +92,7 @@ class NewListScreenTest {
     @Test
     fun pressingEnterAddsTheItemAndKeepsTypingInTheAddRow() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
         waitUntilExactlyOneExists(hasText("New list"))
 
         val addRow = onNodeWithTag(NewListTags.ADD_ITEM)
@@ -111,7 +111,7 @@ class NewListScreenTest {
     @Test
     fun aRepeatedItemIsFlaggedAndNotAdded() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
 
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithTag(NewListTags.ADD_ITEM).performTextInput("tea")
@@ -125,7 +125,7 @@ class NewListScreenTest {
     @Test
     fun removingAnItemCanMakeTheListTooShort() = runComposeUiTest {
         setContent { App() }
-        onNodeWithText("New List").performClick()
+        onNodeWithContentDescription("New List").performClick()
 
         fillNewList("Drinks", "Tea", "Coffee")
         onNodeWithText("Save").assertIsEnabled()

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -85,7 +86,7 @@ class DesktopAppFlowTest {
             setContent { App() }
 
             waitUntilExactlyOneExists(hasText("Add a list!"))
-            onNodeWithText("New List").performClick()
+            onNodeWithContentDescription("New List").performClick()
 
             fillNewList("Drinks", "Tea", "Coffee", "Juice")
             onNodeWithText("Save").performClick()
