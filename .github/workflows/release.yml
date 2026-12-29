@@ -1,0 +1,119 @@
+name: Release
+
+# Builds a signed release APK and app bundle. Pushing a tag such as v2.1 also publishes them as a
+# GitHub Release; starting the workflow by hand (Actions > Release > Run workflow) only attaches them
+# to the run.
+#
+# Signing needs four repository secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64    the keystore file, base64 encoded
+#   KEYSTORE_PASSWORD  the keystore's password
+#   KEY_ALIAS          the key's alias
+#   KEY_PASSWORD       the key's password
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Two releases of the same tag never run at once
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  android-release:
+    name: Signed Android release
+    runs-on: ubuntu-latest
+    permissions:
+      # Creating the GitHub Release
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # A tag such as v2.1 must match the app's versionName, so the release and the app agree
+      - name: Check the tag matches versionName
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' androidApp/build.gradle.kts)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $version in androidApp/build.gradle.kts"
+            exit 1
+          fi
+
+      # Without the secrets the build would still pass, but with an unsigned APK
+      - name: Check the signing secrets are set
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The $name secret isn't set"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      # Written outside the project, and gone when the job ends
+      - name: Recreate the keystore and keystore.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      # The JDK the build's toolchain asks for, so Gradle doesn't download another one
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build the release APK and app bundle
+        run: ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease --console=plain
+
+      # Fails if the APK came out unsigned, or signed with the wrong key
+      - name: Verify the APK's signature
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner
+          "$apksigner" verify --print-certs androidApp/build/outputs/apk/release/androidApp-release.apk
+
+      - name: Name the files after the version
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' androidApp/build.gradle.kts)
+          mkdir -p release
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "release/HelpMeChoose-$version.apk"
+          cp androidApp/build/outputs/bundle/release/androidApp-release.aab "release/HelpMeChoose-$version.aab"
+
+      - name: Upload the APK and app bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: help-me-choose-release
+          path: release/*
+          if-no-files-found: error
+
+      # A run for a tag publishes a GitHub Release with the APK and app bundle; running it again
+      # for the same tag replaces the files
+      - name: Publish the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" release/* --clobber
