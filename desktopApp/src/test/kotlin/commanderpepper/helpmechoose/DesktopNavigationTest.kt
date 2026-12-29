@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -59,7 +58,7 @@ class DesktopNavigationTest {
     }
 
     @Test
-    fun topBarIconsGoBackOneScreen() = runComposeUiTest {
+    fun topBarIconsGoBackOneScreen() = runPhoneSizedTest {
         setContent { App() }
 
         // Home is the top level: no icon
@@ -104,7 +103,7 @@ class DesktopNavigationTest {
     }
 
     @Test
-    fun mouseBackButtonGoesBackOneScreen() = runComposeUiTest {
+    fun mouseBackButtonGoesBackOneScreen() = runPhoneSizedTest {
         val backShortcuts = DesktopBackShortcuts()
         setContent { backShortcuts.Content { App() } }
 

@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
@@ -94,7 +93,7 @@ class SortChoiceTest {
     private val sheetText = "You’ve answered 1 of 3 pairs."
 
     @Test
-    fun continueAsksOnlyThePairsNotAnsweredYet() = runComposeUiTest {
+    fun continueAsksOnlyThePairsNotAnsweredYet() = runPhoneSizedTest {
         savePartlySortedDrinks()
         setContent { App() }
 
@@ -113,7 +112,7 @@ class SortChoiceTest {
     }
 
     @Test
-    fun startOverAsksEveryPairAndClearsTheOldAnswerOnlyOnceAnswering() = runComposeUiTest {
+    fun startOverAsksEveryPairAndClearsTheOldAnswerOnlyOnceAnswering() = runPhoneSizedTest {
         savePartlySortedDrinks()
         setContent { App() }
 
@@ -138,7 +137,7 @@ class SortChoiceTest {
     }
 
     @Test
-    fun theDetailScreensSortButtonAsksToo() = runComposeUiTest {
+    fun theDetailScreensSortButtonAsksToo() = runPhoneSizedTest {
         savePartlySortedDrinks()
         setContent { App() }
 
@@ -153,7 +152,7 @@ class SortChoiceTest {
     }
 
     @Test
-    fun aFullySortedListGoesStraightToSorting() = runComposeUiTest {
+    fun aFullySortedListGoesStraightToSorting() = runPhoneSizedTest {
         saveDrinks(coffeeJuice = Relation.LESS, coffeeTea = Relation.GREATER, juiceTea = Relation.GREATER)
         setContent { App() }
 
@@ -164,7 +163,7 @@ class SortChoiceTest {
     }
 
     @Test
-    fun anUnsortedListGoesStraightToSorting() = runComposeUiTest {
+    fun anUnsortedListGoesStraightToSorting() = runPhoneSizedTest {
         saveDrinks(coffeeJuice = Relation.UNANSWERED, coffeeTea = Relation.UNANSWERED, juiceTea = Relation.UNANSWERED)
         setContent { App() }
 

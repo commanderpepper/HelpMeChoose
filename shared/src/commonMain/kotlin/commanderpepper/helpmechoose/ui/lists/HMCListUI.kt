@@ -19,6 +19,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +61,7 @@ fun HMCListUI(
     modifier: Modifier = Modifier,
     state: LazyListState = rememberLazyListState(),
     hmcList: List<HMCItem>,
+    selectedListId: String? = null,
     onHMCClick: (String) -> Unit,
     onSortClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit
@@ -73,7 +75,13 @@ fun HMCListUI(
     ) {
         // Keyed by id so each card keeps its expanded state when lists are added or deleted
         items(items = hmcList, key = { it.id }) { item ->
-            HMCListRowUI(hmcItem = item, onHMCClick = onHMCClick, onSortClick = onSortClick, onDeleteClick = onDeleteClick)
+            HMCListRowUI(
+                hmcItem = item,
+                selected = item.id == selectedListId,
+                onHMCClick = onHMCClick,
+                onSortClick = onSortClick,
+                onDeleteClick = onDeleteClick
+            )
         }
     }
 }
@@ -81,11 +89,13 @@ fun HMCListUI(
 /**
  * A list's card. Tapping it opens the list; the expand button shows its top three items and the
  * Delete and Sort buttons.
+ * [selected] marks the list open beside Home on a wide window.
  */
 @Composable
 fun HMCListRowUI(
     modifier: Modifier = Modifier,
     hmcItem: HMCItem,
+    selected: Boolean = false,
     onSortClick: (String) -> Unit,
     onHMCClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit,
@@ -107,7 +117,12 @@ fun HMCListRowUI(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        onClick = { onHMCClick(hmcItem.id) }
+        onClick = { onHMCClick(hmcItem.id) },
+        colors = if (selected) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        }
     ) {
         Row(
             modifier = Modifier

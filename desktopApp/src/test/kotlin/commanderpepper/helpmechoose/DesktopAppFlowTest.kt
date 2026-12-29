@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -82,7 +81,7 @@ class DesktopAppFlowTest {
     @Test
     fun createSortAndReopen() {
         startApp()
-        runComposeUiTest {
+        runPhoneSizedTest {
             setContent { App() }
 
             waitUntilExactlyOneExists(hasText("Add a list!"))
@@ -121,7 +120,7 @@ class DesktopAppFlowTest {
 
         // "Restart": a fresh Koin graph and database instance on the same file
         startApp()
-        runComposeUiTest {
+        runPhoneSizedTest {
             setContent { App() }
             waitUntilExactlyOneExists(hasText("Drinks"))
             onNodeWithText("Drinks").performClick()

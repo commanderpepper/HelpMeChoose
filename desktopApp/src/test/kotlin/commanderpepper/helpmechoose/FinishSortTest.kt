@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
@@ -97,7 +96,7 @@ class FinishSortTest {
     }
 
     @Test
-    fun finishingASortStartedFromHomeOpensTheResults() = runComposeUiTest {
+    fun finishingASortStartedFromHomeOpensTheResults() = runPhoneSizedTest {
         setContent { App() }
         waitUntilExactlyOneExists(hasContentDescription("Expand Drinks"))
         onNodeWithContentDescription("Expand Drinks").performClick()
@@ -110,7 +109,7 @@ class FinishSortTest {
     }
 
     @Test
-    fun finishingASortStartedFromTheResultsReplacesThemRatherThanStackingAnotherCopy() = runComposeUiTest {
+    fun finishingASortStartedFromTheResultsReplacesThemRatherThanStackingAnotherCopy() = runPhoneSizedTest {
         setContent { App() }
         waitUntilExactlyOneExists(hasText("Drinks"))
         onNodeWithText("Drinks").performClick()

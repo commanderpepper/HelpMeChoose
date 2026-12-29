@@ -44,6 +44,7 @@ kotlin {
             implementation(libs.cmp.runtime)
             implementation(libs.cmp.foundation)
             implementation(libs.cmp.material3)
+            implementation(libs.cmp.material3.adaptive)
             implementation(libs.cmp.ui)
             implementation(libs.cmp.resources)
             implementation(libs.cmp.uitooling.preview)

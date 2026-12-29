@@ -36,6 +36,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun HMCHomeUI(
     modifier: Modifier = Modifier,
     hmcHomeViewModel: HMCHomeViewModel = koinViewModel<HMCHomeViewModel>(),
+    selectedListId: String? = null,
     onHMCClick: (String) -> Unit,
     onSortClick: (listId: String, resume: Boolean) -> Unit,
     onAddClick: () -> Unit,
@@ -44,6 +45,7 @@ fun HMCHomeUI(
     HMCHomeUI(
         modifier = modifier.padding(16.dp),
         homeUIState = homeUIState.value,
+        selectedListId = selectedListId,
         onHMCClick = onHMCClick,
         onSortClick = onSortClick,
         onDeleteClick = hmcHomeViewModel::deleteList,
@@ -55,6 +57,7 @@ fun HMCHomeUI(
 fun HMCHomeUI(
     modifier: Modifier = Modifier,
     homeUIState: HomeUIState,
+    selectedListId: String? = null,
     onHMCClick: (String) -> Unit,
     onSortClick: (listId: String, resume: Boolean) -> Unit,
     onDeleteClick: (String) -> Unit,
@@ -96,6 +99,7 @@ fun HMCHomeUI(
             is HomeUIState.Success -> {
                 HMCListUI(
                     state = listState,
+                    selectedListId = selectedListId,
                     hmcList = homeUIState.hmcItems,
                     onHMCClick = onHMCClick,
                     onDeleteClick = onDeleteClick,
