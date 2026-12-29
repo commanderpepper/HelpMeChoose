@@ -1,5 +1,7 @@
 # HelpMeChoose
 
+[![Build](https://github.com/commanderpepper/HelpMeChoose/actions/workflows/build.yml/badge.svg)](https://github.com/commanderpepper/HelpMeChoose/actions/workflows/build.yml)
+
 An app for Android and desktop that ranks a list for you. Add the things you can't decide between, answer "which do you like better?" for each pair, and get a ranked list with points.
 
 [Get it on Google Play](https://play.google.com/store/apps/details?id=commanderpepper.helpmechoose) · Desktop: [build and run it from source](#building) (Windows, macOS, Linux)
@@ -73,11 +75,19 @@ Requirements:
 
 # Desktop (Windows, macOS or Linux)
 ./gradlew :desktopApp:run
+
+# Desktop installer for the current OS: .msi on Windows, .dmg on macOS, .deb on Linux
+# (written to desktopApp/build/compose/binaries/main/)
+./gradlew :desktopApp:packageDistributionForCurrentOS
 ```
 
 The desktop app keeps its lists in the user's app-data folder: `%APPDATA%\HelpMeChoose` on Windows, `~/Library/Application Support/HelpMeChoose` on macOS, and `~/.local/share/HelpMeChoose` on Linux.
 
 To go back a screen on desktop, use the arrow or close icon in the top bar, **Esc**, **Alt+Left**, or the mouse's back button. While sorting, press **1** for the left item, **2** for the right one and **3** for Neither; hovering a button shows its key.
+
+### Automated builds
+
+GitHub Actions builds every pull request into `master` and every push to `master` (`.github/workflows/build.yml`). Each run compiles the Android and desktop apps, runs all the tests and Android lint, and builds a desktop installer on Windows, macOS and Linux. The debug APK and the three installers are attached to the run as downloads for 14 days. They are unsigned, so Windows and macOS warn before opening the installers.
 
 ### Release signing (optional)
 

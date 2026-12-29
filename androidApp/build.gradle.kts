@@ -5,13 +5,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Load keystore if present (it is gitignored, so fresh clones won't have it)
-val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties()
-val hasKeystore = keystorePropertiesFile.exists()
-if (hasKeystore) {
-    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
-}
+// The release keystore's details, if keystore.properties exists (it is gitignored, so fresh clones
+// won't have it). Read through a provider, so Gradle tracks the file as an input to the build.
+val keystoreProperties: Properties? = providers
+    .fileContents(rootProject.layout.projectDirectory.file("keystore.properties"))
+    .asText
+    .map { text -> Properties().apply { load(text.reader()) } }
+    .orNull
 
 android {
     namespace = "commanderpepper.helpmechoose"
@@ -31,7 +31,7 @@ android {
     }
 
     signingConfigs {
-        if (hasKeystore) {
+        if (keystoreProperties != null) {
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
@@ -43,9 +43,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks and optimises the code, then unused resources are removed
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (hasKeystore) {
+            if (keystoreProperties != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -59,6 +61,11 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+kotlin {
+    // Compiles with JDK 17 on every machine, so the output doesn't depend on the local JDK
+    jvmToolchain(17)
 }
 
 dependencies {

@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+# A newer push to the same pull request or branch cancels the run still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The JDK the build's toolchain asks for, so Gradle doesn't download another one
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Caches Gradle's downloads and build outputs between runs
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Compiles Android and desktop, runs every test and Android lint
+      - name: Build
+        run: ./gradlew build --console=plain
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: help-me-choose-debug-apk
+          path: androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+  desktop:
+    name: Desktop installer (${{ matrix.os }})
+    strategy:
+      # One OS failing doesn't stop the others
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # .msi on Windows, .dmg on macOS, .deb on Linux
+      - name: Package
+        run: ./gradlew :desktopApp:packageDistributionForCurrentOS --console=plain
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: help-me-choose-desktop-${{ runner.os }}
+          path: |
+            desktopApp/build/compose/binaries/main/msi/*.msi
+            desktopApp/build/compose/binaries/main/dmg/*.dmg
+            desktopApp/build/compose/binaries/main/deb/*.deb
+          retention-days: 14
+          if-no-files-found: error

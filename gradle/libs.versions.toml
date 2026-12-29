@@ -39,10 +39,10 @@ coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-
 coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "coroutine" }
 
 # JUnit
-junit-junit = { group = "junit", name = "junit", version.ref = "junit" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 # Turbine
-turbine-turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 
 # Android X
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version = "1.13.0" }
