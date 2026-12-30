@@ -43,6 +43,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the release app, as commanderpepper.helpmechoose.debug, with its own data
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             // R8 shrinks and optimises the code, then unused resources are removed
             isMinifyEnabled = true

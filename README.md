@@ -87,6 +87,8 @@ Requirements:
 ./gradlew :desktopApp:packageDistributionForCurrentOS
 ```
 
+Debug builds of the Android app install as `commanderpepper.helpmechoose.debug`, named "Help Me Choose Debug" on the launcher, so they sit beside the release app with their own lists and settings.
+
 The desktop app keeps its lists in the user's app-data folder: `%APPDATA%\HelpMeChoose` on Windows, `~/Library/Application Support/HelpMeChoose` on macOS, and `~/.local/share/HelpMeChoose` on Linux.
 
 To go back a screen on desktop, use the arrow or close icon in the top bar, **Esc**, **Alt+Left**, or the mouse's back button. While sorting, press **1** for the left item, **2** for the right one and **3** for Neither; hovering a button shows its key.
