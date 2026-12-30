@@ -136,4 +136,28 @@ class HMCNewListViewModelTest {
         assertNull(state.savedListId)
         assertTrue(repository.storedLists.isEmpty())
     }
+
+    @Test
+    fun `imported items are added after the others, skipping ones already there`() {
+        type("Tea")
+        viewModel.setDraft("Wat")
+
+        viewModel.addItems(listOf("Juice", " tea ", "Coffee", "  "))
+
+        assertEquals(listOf("Tea", "Juice", "Coffee"), state.items.map { it.text })
+        assertTrue(state.items.all { it.original == null })
+        // The "Add item" row and the name are left alone
+        assertEquals("Wat", state.draft)
+        assertEquals("", state.name)
+    }
+
+    @Test
+    fun `importing can set the name too`() {
+        viewModel.setName("Old")
+
+        viewModel.addItems(listOf("Juice", "Coffee"), name = "Drinks")
+
+        assertEquals("Drinks", state.name)
+        assertTrue(state.canSave)
+    }
 }

@@ -2,10 +2,13 @@ package commanderpepper.helpmechoose.ui.detail
 
 import androidx.lifecycle.SavedStateHandle
 import commanderpepper.helpmechoose.domain.FakeChoiceListRepository
+import commanderpepper.helpmechoose.domain.FakeSettingsRepository
 import commanderpepper.helpmechoose.domain.model.Answer
 import commanderpepper.helpmechoose.domain.model.ChoiceList
 import commanderpepper.helpmechoose.domain.model.Comparison
+import commanderpepper.helpmechoose.domain.model.ExportSettings
 import commanderpepper.helpmechoose.domain.model.Placing
+import commanderpepper.helpmechoose.domain.usecase.ObserveExportSettingsUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.ui.MainDispatcherRule
 import kotlinx.coroutines.flow.first
@@ -22,10 +25,12 @@ class HMCDetailViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeChoiceListRepository()
+    private val settings = FakeSettingsRepository()
 
     private fun viewModelFor(listId: String) = HMCDetailViewModel(
         savedStateHandle = SavedStateHandle(mapOf("listId" to listId)),
-        observeRankedList = ObserveRankedListUseCase(repository)
+        observeRankedList = ObserveRankedListUseCase(repository),
+        observeExportSettings = ObserveExportSettingsUseCase(settings)
     )
 
     private suspend fun saveList(vararg comparisons: Comparison) {
@@ -119,5 +124,41 @@ class HMCDetailViewModelTest {
 
     private companion object {
         const val LIST_ID = "list-1"
+    }
+
+    @Test
+    fun `the export text numbers the items by place, tied items sharing a number`() = runTest {
+        saveList(
+            Comparison("Chips", "Cookies", Answer.SECOND),  // Cookies +1, Chips -1
+            Comparison("Chips", "Pretzels", Answer.NEITHER),
+            Comparison("Cookies", "Pretzels", Answer.FIRST), // Cookies +1, Pretzels -1
+            Comparison("Chips", "Nuts", Answer.FIRST),       // Chips +1, Nuts -1
+            Comparison("Cookies", "Nuts", Answer.NEITHER),
+            Comparison("Nuts", "Pretzels", Answer.SECOND)    // Pretzels +1, Nuts -1
+        )
+
+        val result = viewModelFor(LIST_ID).successState()
+
+        // Cookies 2; Chips and Pretzels tie on 0; Nuts -2
+        val tied = result.second!!.names
+        assertEquals(listOf("Snacks", "1. Cookies") + tied.map { "2. $it" } + "4. Nuts", result.exportText.lines())
+        assertEquals(setOf("Chips", "Pretzels"), tied.toSet())
+    }
+
+    @Test
+    fun `with numbering off the export text has the bare names, and follows the setting as it changes`() = runTest {
+        saveList(
+            Comparison("Chips", "Cookies", Answer.FIRST),
+            Comparison("Chips", "Pretzels", Answer.FIRST),
+            Comparison("Cookies", "Pretzels", Answer.SECOND)
+        )
+        val viewModel = viewModelFor(LIST_ID)
+        assertEquals("Snacks\n1. Chips\n2. Pretzels\n3. Cookies", viewModel.successState().exportText)
+
+        settings.exportSettings.value = ExportSettings(numberItems = false)
+
+        // An open Detail picks up the change without being reopened
+        val plain = "Snacks\nChips\nPretzels\nCookies"
+        viewModel.hmcDetailUIState.first { (it as? HMCDetailUIState.Success)?.hmcDetailList?.exportText == plain }
     }
 }

@@ -2,6 +2,7 @@ package commanderpepper.helpmechoose.ui.newlist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,11 +17,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -36,6 +42,7 @@ import commanderpepper.helpmechoose.resources.add_item
 import commanderpepper.helpmechoose.resources.already_in_list
 import commanderpepper.helpmechoose.resources.ic_add
 import commanderpepper.helpmechoose.resources.ic_close
+import commanderpepper.helpmechoose.resources.import_button
 import commanderpepper.helpmechoose.resources.items
 import commanderpepper.helpmechoose.resources.list_name
 import commanderpepper.helpmechoose.resources.remove_item
@@ -72,7 +79,8 @@ fun HMCNewListUI(
         onDraftChange = viewModel::setDraft,
         onAddDraft = viewModel::addDraft,
         onItemChange = viewModel::updateItem,
-        onItemRemove = viewModel::removeItem
+        onItemRemove = viewModel::removeItem,
+        onImport = viewModel::addItems
     )
 }
 
@@ -85,6 +93,7 @@ fun HMCNewListUI(
     onAddDraft: () -> Unit,
     onItemChange: (id: Int, text: String) -> Unit,
     onItemRemove: (id: Int) -> Unit,
+    onImport: (items: List<String>, name: String?) -> Unit,
     focusNameOnStart: Boolean = true
 ) {
     val nameFocus = remember { FocusRequester() }
@@ -92,6 +101,17 @@ fun HMCNewListUI(
         LaunchedEffect(Unit) { nameFocus.requestFocus() }
     }
     val duplicateIds = state.duplicateItemIds
+    var showImport by rememberSaveable { mutableStateOf(false) }
+    if (showImport) {
+        ImportItemsDialog(
+            existingItems = state.items.map { it.text },
+            onDismiss = { showImport = false },
+            onImport = { items, name ->
+                showImport = false
+                onImport(items, name)
+            }
+        )
+    }
 
     Column(
         modifier = modifier
@@ -117,7 +137,17 @@ fun HMCNewListUI(
         )
 
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = stringResource(Res.string.items), style = MaterialTheme.typography.titleSmall)
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(Res.string.items),
+                style = MaterialTheme.typography.titleSmall
+            )
+            // Several items at once, pasted or typed with commas or one per line
+            TextButton(onClick = { showImport = true }) {
+                Text(text = stringResource(Res.string.import_button))
+            }
+        }
 
         state.items.forEach { item ->
             key(item.id) {
@@ -234,6 +264,7 @@ fun HMCNewListUIEmptyPreview() {
         onAddDraft = {},
         onItemChange = { _, _ -> },
         onItemRemove = {},
+        onImport = { _, _ -> },
         focusNameOnStart = false
     )
 }
@@ -252,6 +283,7 @@ fun HMCNewListUIWithItemsPreview() {
         onAddDraft = {},
         onItemChange = { _, _ -> },
         onItemRemove = {},
+        onImport = { _, _ -> },
         focusNameOnStart = false
     )
 }

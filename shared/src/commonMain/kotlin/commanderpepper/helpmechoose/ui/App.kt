@@ -16,6 +16,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -24,8 +26,11 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,14 +50,19 @@ import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.app_name
 import commanderpepper.helpmechoose.resources.back
 import commanderpepper.helpmechoose.resources.close
+import commanderpepper.helpmechoose.resources.copied
+import commanderpepper.helpmechoose.resources.copy_list
 import commanderpepper.helpmechoose.resources.edit_list
 import commanderpepper.helpmechoose.resources.ic_arrow_back
 import commanderpepper.helpmechoose.resources.ic_close
+import commanderpepper.helpmechoose.resources.ic_copy
 import commanderpepper.helpmechoose.resources.ic_edit
 import commanderpepper.helpmechoose.resources.new_list
 import commanderpepper.helpmechoose.resources.pick_a_list
 import commanderpepper.helpmechoose.resources.save
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUI
+import commanderpepper.helpmechoose.ui.detail.HMCDetailUIState
+import commanderpepper.helpmechoose.ui.detail.HMCDetailViewModel
 import commanderpepper.helpmechoose.ui.edit.HMCEditListUI
 import commanderpepper.helpmechoose.ui.edit.HMCEditListViewModel
 import commanderpepper.helpmechoose.ui.home.HMCHomeUI
@@ -72,6 +82,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.coroutines.launch
 
 /** Test tags for the two-pane layout. */
 object AppTags {
@@ -133,6 +144,8 @@ fun App(twoPanes: Boolean? = null) {
 private fun AppContent(twoPanes: Boolean) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
+    // Confirms copying a list, in whichever pane holds the back stack
+    val snackbarHostState = remember { SnackbarHostState() }
 
     if (twoPanes) {
         Row(modifier = Modifier.fillMaxSize()) {
@@ -162,9 +175,11 @@ private fun AppContent(twoPanes: Boolean) {
                         sides = WindowInsetsSides.End,
                         // Home is right beside it, so Detail needs no back arrow
                         showBack = false,
-                        showAppName = false
+                        showAppName = false,
+                        snackbarHostState = snackbarHostState
                     )
                 },
+                snackbarHost = { SnackbarHost(snackbarHostState) },
                 contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
             ) { innerPadding ->
                 AppNavHost(
@@ -180,9 +195,11 @@ private fun AppContent(twoPanes: Boolean) {
                 PaneTopBar(
                     entry = backStackEntry,
                     navController = navController,
-                    sides = WindowInsetsSides.Horizontal
+                    sides = WindowInsetsSides.Horizontal,
+                    snackbarHostState = snackbarHostState
                 )
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             // safeDrawing includes the keyboard, so content and bottom buttons move above it
             contentWindowInsets = WindowInsets.safeDrawing
         ) { innerPadding ->
@@ -200,9 +217,8 @@ private fun NavHostController.homeEntry(): NavBackStackEntry? =
     runCatching { getBackStackEntry<HomeRoute>() }.getOrNull()
 
 /**
- * A top bar for the screen in [entry]: its title, its back or close icon, and its actions: Save on New List and Edit List,
- * the pencil on Detail. With
- * no entry it's just the app's name, for Home's own pane. [sides] limits the window insets it pads
+ * A top bar for the screen in [entry]: its title, its back or close icon, and its actions: Save on New List and
+ * Edit List, copy and the pencil on Detail. With no entry it's just the app's name, for Home's own pane. [sides] limits the window insets it pads
  * for to the edges of the window it touches.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -212,7 +228,8 @@ private fun PaneTopBar(
     navController: NavHostController,
     sides: WindowInsetsSides,
     showBack: Boolean = true,
-    showAppName: Boolean = true
+    showAppName: Boolean = true,
+    snackbarHostState: SnackbarHostState? = null
 ) {
     TopAppBar(
         windowInsets = TopAppBarDefaults.windowInsets.only(sides + WindowInsetsSides.Top),
@@ -234,6 +251,7 @@ private fun PaneTopBar(
                     SaveButton(koinViewModel<HMCEditListViewModel>(viewModelStoreOwner = entry))
                 destination.hasRoute<DetailRoute>() -> {
                     val listId = entry.toRoute<DetailRoute>().listId
+                    if (snackbarHostState != null) CopyListButton(entry, snackbarHostState)
                     IconButton(onClick = dropUnlessResumed(lifecycleOwner = entry) {
                         navController.navigate(EditListRoute(listId))
                     }) {
@@ -258,6 +276,29 @@ private fun PaneTopBar(
             }
         }
     )
+}
+
+/**
+ * Copies the list in Detail to the clipboard as plain text (see [HMCDetailListUI.exportText]),
+ * confirming it with a snackbar unless the system confirms copies itself.
+ */
+@Composable
+private fun CopyListButton(entry: NavBackStackEntry, snackbarHostState: SnackbarHostState) {
+    // Same ViewModel as the Detail screen below: both are scoped to its back stack entry
+    val detail = koinViewModel<HMCDetailViewModel>(viewModelStoreOwner = entry)
+    val state by detail.hmcDetailUIState.collectAsStateWithLifecycle()
+    val text = (state as? HMCDetailUIState.Success)?.hmcDetailList?.exportText ?: return
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val copied = stringResource(Res.string.copied)
+    IconButton(onClick = {
+        scope.launch {
+            clipboard.setClipEntry(plainTextClipEntry(text))
+            if (!systemConfirmsCopies) snackbarHostState.showSnackbar(copied)
+        }
+    }) {
+        Icon(painter = painterResource(Res.drawable.ic_copy), contentDescription = stringResource(Res.string.copy_list))
+    }
 }
 
 /** Save for New List and Edit List, on while the form can be saved. */
