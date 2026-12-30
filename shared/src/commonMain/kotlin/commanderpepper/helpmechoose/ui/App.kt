@@ -45,20 +45,26 @@ import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.app_name
 import commanderpepper.helpmechoose.resources.back
 import commanderpepper.helpmechoose.resources.close
+import commanderpepper.helpmechoose.resources.edit_list
 import commanderpepper.helpmechoose.resources.ic_arrow_back
 import commanderpepper.helpmechoose.resources.ic_close
+import commanderpepper.helpmechoose.resources.ic_edit
 import commanderpepper.helpmechoose.resources.new_list
 import commanderpepper.helpmechoose.resources.pick_a_list
 import commanderpepper.helpmechoose.resources.save
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUI
+import commanderpepper.helpmechoose.ui.edit.HMCEditListUI
+import commanderpepper.helpmechoose.ui.edit.HMCEditListViewModel
 import commanderpepper.helpmechoose.ui.home.HMCHomeUI
 import commanderpepper.helpmechoose.ui.home.HMCHomeViewModel
 import commanderpepper.helpmechoose.ui.navigation.DetailRoute
+import commanderpepper.helpmechoose.ui.navigation.EditListRoute
 import commanderpepper.helpmechoose.ui.navigation.HomeRoute
 import commanderpepper.helpmechoose.ui.navigation.NewListRoute
 import commanderpepper.helpmechoose.ui.navigation.SortRoute
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListUI
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListViewModel
+import commanderpepper.helpmechoose.ui.newlist.ListFormViewModel
 import commanderpepper.helpmechoose.ui.sort.HMCSortListUI
 import commanderpepper.helpmechoose.ui.theme.HMCTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -88,19 +94,21 @@ private enum class NavigationIcon(val drawable: DrawableResource, val label: Str
 /** The home screen is the top level, so it gets no icon. */
 private fun navigationIconFor(destination: NavDestination): NavigationIcon? = when {
     destination.hasRoute<DetailRoute>() -> NavigationIcon.BACK
-    destination.hasRoute<NewListRoute>() || destination.hasRoute<SortRoute>() -> NavigationIcon.CLOSE
+    destination.hasRoute<NewListRoute>() || destination.hasRoute<EditListRoute>() ||
+        destination.hasRoute<SortRoute>() -> NavigationIcon.CLOSE
     else -> null
 }
 
-/** The list open in Detail or Sort, if any. */
+/** The list open in Detail, Edit List or Sort, if any. */
 private fun NavBackStackEntry.openListId(): String? = when {
     destination.hasRoute<DetailRoute>() -> toRoute<DetailRoute>().listId
+    destination.hasRoute<EditListRoute>() -> toRoute<EditListRoute>().listId
     destination.hasRoute<SortRoute>() -> toRoute<SortRoute>().listId
     else -> null
 }
 
 /**
- * The whole app: theme, top bar and navigation between the four screens. Shared by Android and desktop.
+ * The whole app: theme, top bar and navigation between the five screens. Shared by Android and desktop.
  *
  * On a wide window (840dp and up: tablets, unfolded foldables, wide desktop windows) Home stays on
  * the left and the other screens open beside it. [twoPanes] forces one layout or the other, for
@@ -192,7 +200,8 @@ private fun NavHostController.homeEntry(): NavBackStackEntry? =
     runCatching { getBackStackEntry<HomeRoute>() }.getOrNull()
 
 /**
- * A top bar for the screen in [entry]: its title, its back or close icon, and New List's Save. With
+ * A top bar for the screen in [entry]: its title, its back or close icon, and its actions: Save on New List and Edit List,
+ * the pencil on Detail. With
  * no entry it's just the app's name, for Home's own pane. [sides] limits the window insets it pads
  * for to the edges of the window it touches.
  */
@@ -208,19 +217,31 @@ private fun PaneTopBar(
     TopAppBar(
         windowInsets = TopAppBarDefaults.windowInsets.only(sides + WindowInsetsSides.Top),
         title = {
-            val isNewList = entry?.destination?.hasRoute<NewListRoute>() == true
+            val destination = entry?.destination
             when {
-                isNewList -> Text(text = stringResource(Res.string.new_list))
+                destination?.hasRoute<NewListRoute>() == true -> Text(text = stringResource(Res.string.new_list))
+                destination?.hasRoute<EditListRoute>() == true -> Text(text = stringResource(Res.string.edit_list))
                 showAppName -> Text(text = stringResource(Res.string.app_name))
             }
         },
         actions = {
-            if (entry != null && entry.destination.hasRoute<NewListRoute>()) {
-                // Same ViewModel as the New List screen: both are scoped to its back stack entry
-                val newList = koinViewModel<HMCNewListViewModel>(viewModelStoreOwner = entry)
-                val state by newList.state.collectAsStateWithLifecycle()
-                TextButton(onClick = newList::save, enabled = state.canSave) {
-                    Text(text = stringResource(Res.string.save))
+            val destination = entry?.destination ?: return@TopAppBar
+            when {
+                // Same ViewModel as the form below: both are scoped to its back stack entry
+                destination.hasRoute<NewListRoute>() ->
+                    SaveButton(koinViewModel<HMCNewListViewModel>(viewModelStoreOwner = entry))
+                destination.hasRoute<EditListRoute>() ->
+                    SaveButton(koinViewModel<HMCEditListViewModel>(viewModelStoreOwner = entry))
+                destination.hasRoute<DetailRoute>() -> {
+                    val listId = entry.toRoute<DetailRoute>().listId
+                    IconButton(onClick = dropUnlessResumed(lifecycleOwner = entry) {
+                        navController.navigate(EditListRoute(listId))
+                    }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_edit),
+                            contentDescription = stringResource(Res.string.edit_list)
+                        )
+                    }
                 }
             }
         },
@@ -237,6 +258,15 @@ private fun PaneTopBar(
             }
         }
     )
+}
+
+/** Save for New List and Edit List, on while the form can be saved. */
+@Composable
+private fun SaveButton(form: ListFormViewModel) {
+    val state by form.state.collectAsStateWithLifecycle()
+    TextButton(onClick = form::save, enabled = state.canSave) {
+        Text(text = stringResource(Res.string.save))
+    }
 }
 
 /** The back stack's screens. With [twoPanes], Home is in a pane of its own, so its place here shows a placeholder. */
@@ -257,6 +287,22 @@ private fun AppNavHost(modifier: Modifier, navController: NavHostController, two
                     popUpTo<NewListRoute> { inclusive = true }
                 }
             })
+        }
+        composable<EditListRoute> {
+            HMCEditListUI(
+                onSaved = { listId ->
+                    // Back to the list's Detail: the one it was opened from, or one in its place
+                    val fromDetail = navController.previousBackStackEntry?.destination?.hasRoute<DetailRoute>() == true
+                    if (fromDetail) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate(DetailRoute(listId)) {
+                            popUpTo<EditListRoute> { inclusive = true }
+                        }
+                    }
+                },
+                onMissing = { navController.popBackStack() }
+            )
         }
         composable<DetailRoute> { entry ->
             HMCDetailUI(reveal = entry.toRoute<DetailRoute>().reveal, onSortClick = { listId, resume ->
@@ -295,6 +341,7 @@ private fun Home(
         selectedListId = selectedListId,
         onHMCClick = { listId -> open(DetailRoute(listId)) },
         onAddClick = { open(NewListRoute) },
+        onEditClick = { listId -> open(EditListRoute(listId)) },
         onSortClick = { listId, resume -> open(SortRoute(listId, resume)) }
     )
 }

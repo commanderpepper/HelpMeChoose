@@ -43,6 +43,11 @@ class FakeChoiceListRepository : ChoiceListRepository {
         comparisons.forEach { saveAnswer(list.id, it) }
     }
 
+    override suspend fun saveEditedList(list: ChoiceList, comparisons: List<Comparison>) {
+        lists.update { current -> current.map { if (it.id == list.id) list else it } }
+        this.comparisons.update { current -> current.filterNot { it.first == list.id } + comparisons.map { list.id to it } }
+    }
+
     override suspend fun saveAnswer(listId: String, comparison: Comparison) {
         comparisons.update { current ->
             current.filterNot { (id, stored) ->

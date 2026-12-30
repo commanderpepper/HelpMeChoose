@@ -136,4 +136,36 @@ class HMCListDAOTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun replaceListRenamesTheListAndReplacesItsPairsWithoutTouchingOtherLists() = runTest {
+        hmcListDAO.insertListWithValues(
+            HMCLists("1", "Drinks"),
+            listOf(
+                HMCListsValues("1", "Coffee", "Tea", Relation.GREATER),
+                HMCListsValues("1", "Coffee", "Juice", Relation.LESS)
+            )
+        )
+        hmcListDAO.insertListWithValues(HMCLists("2", "Pets"), listOf(HMCListsValues("2", "Cat", "Dog", Relation.EQUAL)))
+
+        hmcListDAO.replaceList(
+            "1",
+            "Hot drinks",
+            listOf(
+                HMCListsValues("1", "Espresso", "Tea", Relation.GREATER),
+                HMCListsValues("1", "Espresso", "Water", Relation.UNANSWERED)
+            )
+        )
+
+        Assert.assertEquals("Hot drinks", hmcListDAO.getHMCListById("1").first()?.name)
+        // The new pairs replace the old ones, and the rename didn't cascade into deleting them
+        Assert.assertEquals(
+            listOf(
+                HMCListsValues("1", "Espresso", "Tea", Relation.GREATER),
+                HMCListsValues("1", "Espresso", "Water", Relation.UNANSWERED)
+            ),
+            hmcListDAO.getHMCListsValues("1").first()
+        )
+        Assert.assertEquals(listOf(HMCListsValues("2", "Cat", "Dog", Relation.EQUAL)), hmcListDAO.getHMCListsValues("2").first())
+    }
 }

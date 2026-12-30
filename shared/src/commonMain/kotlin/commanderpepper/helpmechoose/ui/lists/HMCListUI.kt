@@ -43,10 +43,12 @@ import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.cancel
 import commanderpepper.helpmechoose.resources.collapse_list
 import commanderpepper.helpmechoose.resources.delete
+import commanderpepper.helpmechoose.resources.edit
 import commanderpepper.helpmechoose.resources.delete_list_message
 import commanderpepper.helpmechoose.resources.delete_list_title
 import commanderpepper.helpmechoose.resources.expand_list
 import commanderpepper.helpmechoose.resources.ic_delete
+import commanderpepper.helpmechoose.resources.ic_edit
 import commanderpepper.helpmechoose.resources.ic_expand_more
 import commanderpepper.helpmechoose.resources.ic_sort
 import commanderpepper.helpmechoose.resources.no_items_yet
@@ -64,6 +66,7 @@ fun HMCListUI(
     selectedListId: String? = null,
     onHMCClick: (String) -> Unit,
     onSortClick: (String) -> Unit,
+    onEditClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit
 ) {
     LazyColumn(
@@ -80,6 +83,7 @@ fun HMCListUI(
                 selected = item.id == selectedListId,
                 onHMCClick = onHMCClick,
                 onSortClick = onSortClick,
+                onEditClick = onEditClick,
                 onDeleteClick = onDeleteClick
             )
         }
@@ -88,7 +92,7 @@ fun HMCListUI(
 
 /**
  * A list's card. Tapping it opens the list; the expand button shows its top three items and the
- * Delete and Sort buttons.
+ * Delete, Edit and Sort buttons.
  * [selected] marks the list open beside Home on a wide window.
  */
 @Composable
@@ -98,6 +102,7 @@ fun HMCListRowUI(
     selected: Boolean = false,
     onSortClick: (String) -> Unit,
     onHMCClick: (String) -> Unit,
+    onEditClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit,
     initiallyExpanded: Boolean = false
 ) {
@@ -167,6 +172,10 @@ fun HMCListRowUI(
                         ButtonIcon(painterResource(Res.drawable.ic_delete))
                         Text(text = stringResource(Res.string.delete))
                     }
+                    TextButton(onClick = { onEditClick(hmcItem.id) }) {
+                        ButtonIcon(painterResource(Res.drawable.ic_edit))
+                        Text(text = stringResource(Res.string.edit))
+                    }
                     Button(onClick = { onSortClick(hmcItem.id) }) {
                         ButtonIcon(painterResource(Res.drawable.ic_sort))
                         Text(text = stringResource(Res.string.sort))
@@ -234,6 +243,7 @@ fun HMCListRowUIPreview() {
         ),
         onHMCClick = { },
         onSortClick = { },
+        onEditClick = { },
         onDeleteClick = { },
         initiallyExpanded = true
     )

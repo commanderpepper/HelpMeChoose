@@ -29,6 +29,10 @@ class ChoiceListRepositoryImpl(private val dao: HMCListDAO) : ChoiceListReposito
         dao.insertListWithValues(list.toEntity(), comparisons.map { it.toEntity(list.id) })
     }
 
+    override suspend fun saveEditedList(list: ChoiceList, comparisons: List<Comparison>) {
+        dao.replaceList(list.id, list.name, comparisons.map { it.toEntity(list.id) })
+    }
+
     override suspend fun saveAnswer(listId: String, comparison: Comparison) {
         dao.insertValue(comparison.toEntity(listId))
     }

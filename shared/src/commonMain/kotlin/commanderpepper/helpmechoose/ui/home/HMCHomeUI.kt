@@ -39,6 +39,7 @@ fun HMCHomeUI(
     selectedListId: String? = null,
     onHMCClick: (String) -> Unit,
     onSortClick: (listId: String, resume: Boolean) -> Unit,
+    onEditClick: (String) -> Unit,
     onAddClick: () -> Unit,
 ){
     val homeUIState = hmcHomeViewModel.hmcItemList.collectAsStateWithLifecycle()
@@ -48,6 +49,7 @@ fun HMCHomeUI(
         selectedListId = selectedListId,
         onHMCClick = onHMCClick,
         onSortClick = onSortClick,
+        onEditClick = onEditClick,
         onDeleteClick = hmcHomeViewModel::deleteList,
         onAddClick = onAddClick
     )
@@ -60,6 +62,7 @@ fun HMCHomeUI(
     selectedListId: String? = null,
     onHMCClick: (String) -> Unit,
     onSortClick: (listId: String, resume: Boolean) -> Unit,
+    onEditClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit,
     onAddClick: () -> Unit,
 ) {
@@ -103,6 +106,7 @@ fun HMCHomeUI(
                     hmcList = homeUIState.hmcItems,
                     onHMCClick = onHMCClick,
                     onDeleteClick = onDeleteClick,
+                    onEditClick = onEditClick,
                     onSortClick = { listId ->
                         val item = homeUIState.hmcItems.firstOrNull { it.id == listId } ?: return@HMCListUI
                         // A sort left part way through: ask whether to continue it
@@ -153,5 +157,5 @@ private fun LazyListState.isScrollingUp(): Boolean {
 @Preview
 @Composable
 fun HMCHomeUIPreview(){
-    HMCHomeUI(homeUIState = HomeUIState.Success(emptyList()), onHMCClick = {}, onDeleteClick = {}, onAddClick = {}, onSortClick = { _, _ -> })
+    HMCHomeUI(homeUIState = HomeUIState.Success(emptyList()), onHMCClick = {}, onDeleteClick = {}, onAddClick = {}, onSortClick = { _, _ -> }, onEditClick = {})
 }
