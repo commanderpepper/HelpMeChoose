@@ -91,34 +91,38 @@ fun HMCSettingsUI(
                         role = Role.Switch,
                         onValueChange = onNumberItemsChange
                     ),
-                    headlineContent = { Text(text = stringResource(Res.string.number_items)) },
                     supportingContent = { Text(text = stringResource(Res.string.number_items_detail)) },
                     // The whole row is the switch, so the Switch itself only shows it
                     trailingContent = { Switch(checked = exportSettings.numberItems, onCheckedChange = null) }
-                )
+                ) {
+                    Text(text = stringResource(Res.string.number_items))
+                }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             SectionHeader(Res.string.about)
             ListItem(
-                headlineContent = { Text(text = stringResource(Res.string.app_name)) },
                 supportingContent = { Text(text = stringResource(Res.string.app_description)) }
-            )
-            ListItem(headlineContent = { Text(text = stringResource(Res.string.version, version)) })
+            ) {
+                Text(text = stringResource(Res.string.app_name))
+            }
+            ListItem { Text(text = stringResource(Res.string.version, version)) }
             ListItem(
-                headlineContent = { Text(text = stringResource(Res.string.privacy)) },
                 supportingContent = { Text(text = stringResource(Res.string.privacy_note)) }
-            )
+            ) {
+                Text(text = stringResource(Res.string.privacy))
+            }
             ListItem(
                 modifier = Modifier.clickable(role = Role.Button) { uriHandler.openUri(sourceCodeUrl) },
-                headlineContent = { Text(text = stringResource(Res.string.source_code)) },
                 supportingContent = { Text(text = sourceCodeUrl.removePrefix("https://")) },
                 trailingContent = {
                     // Says the row opens the browser; the row's text already names it
                     Icon(painter = painterResource(Res.drawable.ic_open_in_new), contentDescription = null)
                 }
-            )
+            ) {
+                Text(text = stringResource(Res.string.source_code))
+            }
         }
     }
 }

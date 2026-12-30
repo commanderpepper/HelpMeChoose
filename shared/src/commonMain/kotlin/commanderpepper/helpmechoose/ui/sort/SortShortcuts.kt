@@ -1,8 +1,8 @@
 package commanderpepper.helpmechoose.ui.sort
 
 import androidx.compose.foundation.focusable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -46,7 +46,7 @@ internal fun Modifier.sortShortcuts(enabled: Boolean, onAnswer: (Answer) -> Unit
     val currentOnAnswer by rememberUpdatedState(onAnswer)
     val focusRequester = remember { FocusRequester() }
     val held = remember { mutableSetOf<Key>() }
-    LaunchedEffect(focusRequester) { focusRequester.requestFocus() }
+    SideEffect(focusRequester) { focusRequester.requestFocus() }
     return this
         .onKeyEvent { event ->
             val answer = event.sortShortcutAnswer() ?: return@onKeyEvent false

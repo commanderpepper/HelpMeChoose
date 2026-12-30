@@ -33,7 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -77,7 +77,7 @@ fun HMCListUI(
         contentPadding = PaddingValues(bottom = 88.dp)
     ) {
         // Keyed by id so each card keeps its expanded state when lists are added or deleted
-        items(items = hmcList, key = { it.id }) { item ->
+        items(items = hmcList, key = { it.id }, contentType = { "card" }) { item ->
             HMCListRowUI(
                 hmcItem = item,
                 selected = item.id == selectedListId,
@@ -143,7 +143,8 @@ fun HMCListRowUI(
             val arrowRotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f)
             IconButton(onClick = { expanded = !expanded }) {
                 Icon(
-                    modifier = Modifier.rotate(arrowRotation),
+                    // Read while drawing, so the animation doesn't recompose the card on every frame
+                    modifier = Modifier.graphicsLayer { rotationZ = arrowRotation },
                     painter = painterResource(Res.drawable.ic_expand_more),
                     contentDescription = stringResource(
                         if (expanded) Res.string.collapse_list else Res.string.expand_list,

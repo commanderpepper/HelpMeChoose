@@ -29,6 +29,7 @@ import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -107,7 +108,7 @@ fun HMCSortListUI(
 
         HMCSortUIState.DoneSorting -> {
             // Navigate once, not on every recomposition
-            LaunchedEffect(Unit) { doneSorting() }
+            SideEffect(Unit) { doneSorting() }
         }
 
         is HMCSortUIState.Success -> {
@@ -238,13 +239,13 @@ private fun LiveRanking(modifier: Modifier = Modifier, ranking: List<RankedItem>
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item {
+        item(contentType = "header") {
             Text(
                 text = stringResource(Res.string.ranking_so_far),
                 style = MaterialTheme.typography.titleSmall
             )
         }
-        items(items = ranking, key = { it.name }) { item ->
+        items(items = ranking, key = { it.name }, contentType = { "row" }) { item ->
             RankedItemRow(
                 modifier = Modifier.animateItem(),
                 item = item,

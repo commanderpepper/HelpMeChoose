@@ -3,8 +3,8 @@ package commanderpepper.helpmechoose.ui.edit
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,12 +26,9 @@ fun HMCEditListUI(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isMissing by viewModel.isMissing.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.savedListId) {
-        state.savedListId?.let(onSaved)
-    }
-    LaunchedEffect(isMissing) {
-        if (isMissing) onMissing()
-    }
+    // Each navigates once; the callbacks return straight away, so they need no coroutine
+    state.savedListId?.let { id -> SideEffect(id) { onSaved(id) } }
+    if (isMissing) SideEffect(Unit) { onMissing() }
 
     if (state.isLoading) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
