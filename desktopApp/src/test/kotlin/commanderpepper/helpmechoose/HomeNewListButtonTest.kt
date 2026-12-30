@@ -26,6 +26,7 @@ class HomeNewListButtonTest {
                     homeUIState = manyLists,
                     onHMCClick = {},
                     onSortClick = { _, _ -> },
+                    onEditClick = {},
                     onDeleteClick = {},
                     onAddClick = {}
                 )

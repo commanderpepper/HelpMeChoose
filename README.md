@@ -22,6 +22,8 @@ The desktop app shares the same screens and code. Here it's in dark mode, with t
 
 You can sort a list again at any time. If you left a sort part way through, Sort asks whether to continue where you stopped or start over. Starting over replaces the old answers once you answer the first pair, so opening it by mistake loses nothing.
 
+To change a list later, tap the pencil on its results or Edit on its card on the home screen. You can rename the list, rename items, remove items and add new ones. Renamed items keep their answers, removed items take theirs with them, and new items still need sorting: Sort then offers to continue with just their pairs.
+
 ## Tech stack
 
 - **Kotlin Multiplatform** 2.4 and **Compose Multiplatform** 1.13 with Material 3
@@ -57,8 +59,8 @@ data     Room database and DAO, ChoiceListRepositoryImpl, entity ↔ model mappe
 ```
 
 - **`ui`**: each screen has a ViewModel that exposes a `StateFlow` and calls use cases. No ViewModel touches the database.
-- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, start a sort (continuing or starting over), answer a pair, clear a list's answers, delete a list. Scoring (`rankItems`), podium places (`placeItems`) and list validation live here.
-- **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction.
+- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, edit a list, start a sort (continuing or starting over), answer a pair, clear a list's answers, delete a list. Scoring (`rankItems`), podium places (`placeItems`) and list validation live here.
+- **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction, and so is an edited one.
 - **Koin**: `DataModule` (each platform supplies its database), `DomainModule` and `HMCUIModule`. Both apps load all three.
 
 ## Building
@@ -129,7 +131,7 @@ Builds without a tag (Android Studio, `./gradlew`) use the nearest tag from `git
 ./gradlew :shared:jvmTest
 
 # UI tests of the desktop app: the full create, sort and reopen flow, navigation,
-# list cards, New List, Sort's keyboard shortcuts and the continue-or-start-over sheet
+# list cards, New List, Edit List, Sort's keyboard shortcuts and the continue-or-start-over sheet
 ./gradlew :desktopApp:test
 ```
 

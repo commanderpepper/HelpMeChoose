@@ -1,6 +1,7 @@
 package commanderpepper.helpmechoose.ui.module
 
 import commanderpepper.helpmechoose.ui.detail.HMCDetailViewModel
+import commanderpepper.helpmechoose.ui.edit.HMCEditListViewModel
 import commanderpepper.helpmechoose.ui.home.HMCHomeViewModel
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListViewModel
 import commanderpepper.helpmechoose.ui.sort.HMCSortViewModel
@@ -12,6 +13,7 @@ val HMCUIModule = module {
     viewModel { HMCHomeViewModel(observeRankedLists = get(), deleteListUseCase = get()) }
     viewModel { HMCNewListViewModel(createList = get()) }
     viewModel { HMCDetailViewModel(savedStateHandle = get(), observeRankedList = get()) }
+    viewModel { HMCEditListViewModel(savedStateHandle = get(), observeRankedList = get(), updateList = get()) }
     viewModel {
         HMCSortViewModel(
             savedStateHandle = get(),

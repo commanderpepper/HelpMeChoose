@@ -24,6 +24,9 @@ interface ChoiceListRepository {
     /** Saves a new list and all its comparisons in one transaction: all of it or none of it. */
     suspend fun saveNewList(list: ChoiceList, comparisons: List<Comparison>)
 
+    /** Renames a list and replaces all its comparisons in one transaction: all of it or none of it. */
+    suspend fun saveEditedList(list: ChoiceList, comparisons: List<Comparison>)
+
     /** Saves the answer of one comparison, replacing any earlier answer. */
     suspend fun saveAnswer(listId: String, comparison: Comparison)
 

@@ -13,6 +13,7 @@
         <item quantity="other">%1$d pts</item>
     </plurals>
     <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
     <string name="sort">Sort</string>
     <string name="cancel">Cancel</string>
     <string name="delete_list_title">Delete list</string>
@@ -20,6 +21,7 @@
 
     <!-- New list -->
     <string name="new_list">New list</string>
+    <string name="edit_list">Edit list</string>
     <string name="new_list_button">New List</string>
     <string name="pick_a_list">Pick a list, or make a new one</string>
     <string name="save">Save</string>

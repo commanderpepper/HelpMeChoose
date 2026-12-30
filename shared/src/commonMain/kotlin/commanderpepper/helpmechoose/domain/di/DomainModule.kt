@@ -7,6 +7,7 @@ import commanderpepper.helpmechoose.domain.usecase.ClearAnswersUseCase
 import commanderpepper.helpmechoose.domain.usecase.StartSortUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListsUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
+import commanderpepper.helpmechoose.domain.usecase.UpdateListUseCase
 import org.koin.dsl.module
 
 /** The use cases. They need a ChoiceListRepository, which the data module provides. */
@@ -18,4 +19,5 @@ val DomainModule = module {
     factory { ClearAnswersUseCase(repository = get()) }
     factory { AnswerComparisonUseCase(repository = get()) }
     factory { DeleteListUseCase(repository = get()) }
+    factory { UpdateListUseCase(repository = get()) }
 }

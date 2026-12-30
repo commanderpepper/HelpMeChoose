@@ -62,6 +62,29 @@ interface HMCListDAO {
     }
 
     /**
+     * Rename a list. An UPDATE rather than [insertList]: that one REPLACEs, which SQLite does by
+     * deleting the row, and the cascade would delete the list's pairs with it
+     */
+    @Query("UPDATE HMCListNames SET name = :name WHERE hmclistid = :id")
+    suspend fun renameList(id: String, name: String)
+
+    /**
+     * Delete every pair of a list, keeping the list itself
+     */
+    @Query("DELETE FROM HMCListsValues WHERE listid = :id")
+    suspend fun deleteValues(id: String)
+
+    /**
+     * Rename a list and replace all its pairs in one transaction: either all of it is saved or none of it
+     */
+    @Transaction
+    suspend fun replaceList(id: String, name: String, hmclistsvalues: List<HMCListsValues>) {
+        renameList(id, name)
+        deleteValues(id)
+        insertValues(hmclistsvalues)
+    }
+
+    /**
      * Mark every pair of a list as not answered yet
      */
     @Query("UPDATE HMCListsValues SET value = 'unanswered' WHERE listid = :id")

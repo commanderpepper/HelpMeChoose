@@ -14,6 +14,10 @@ data object NewListRoute
 @Serializable
 data class DetailRoute(val listId: String, val reveal: Boolean = false)
 
+/** Change a list's name and items. */
+@Serializable
+data class EditListRoute(val listId: String)
+
 /** Pairwise sorting for one list: continuing where a sort was left off if [resume], else starting over. */
 @Serializable
 data class SortRoute(val listId: String, val resume: Boolean = false)
