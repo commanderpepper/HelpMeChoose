@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -57,9 +59,11 @@ import commanderpepper.helpmechoose.resources.ic_arrow_back
 import commanderpepper.helpmechoose.resources.ic_close
 import commanderpepper.helpmechoose.resources.ic_copy
 import commanderpepper.helpmechoose.resources.ic_edit
+import commanderpepper.helpmechoose.resources.ic_settings
 import commanderpepper.helpmechoose.resources.new_list
 import commanderpepper.helpmechoose.resources.pick_a_list
 import commanderpepper.helpmechoose.resources.save
+import commanderpepper.helpmechoose.resources.settings
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUI
 import commanderpepper.helpmechoose.ui.detail.HMCDetailUIState
 import commanderpepper.helpmechoose.ui.detail.HMCDetailViewModel
@@ -71,10 +75,12 @@ import commanderpepper.helpmechoose.ui.navigation.DetailRoute
 import commanderpepper.helpmechoose.ui.navigation.EditListRoute
 import commanderpepper.helpmechoose.ui.navigation.HomeRoute
 import commanderpepper.helpmechoose.ui.navigation.NewListRoute
+import commanderpepper.helpmechoose.ui.navigation.SettingsRoute
 import commanderpepper.helpmechoose.ui.navigation.SortRoute
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListUI
 import commanderpepper.helpmechoose.ui.newlist.HMCNewListViewModel
 import commanderpepper.helpmechoose.ui.newlist.ListFormViewModel
+import commanderpepper.helpmechoose.ui.settings.HMCSettingsUI
 import commanderpepper.helpmechoose.ui.sort.HMCSortListUI
 import commanderpepper.helpmechoose.ui.theme.HMCTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -104,7 +110,7 @@ private enum class NavigationIcon(val drawable: DrawableResource, val label: Str
 
 /** The home screen is the top level, so it gets no icon. */
 private fun navigationIconFor(destination: NavDestination): NavigationIcon? = when {
-    destination.hasRoute<DetailRoute>() -> NavigationIcon.BACK
+    destination.hasRoute<DetailRoute>() || destination.hasRoute<SettingsRoute>() -> NavigationIcon.BACK
     destination.hasRoute<NewListRoute>() || destination.hasRoute<EditListRoute>() ||
         destination.hasRoute<SortRoute>() -> NavigationIcon.CLOSE
     else -> null
@@ -119,7 +125,7 @@ private fun NavBackStackEntry.openListId(): String? = when {
 }
 
 /**
- * The whole app: theme, top bar and navigation between the five screens. Shared by Android and desktop.
+ * The whole app: theme, top bar and navigation between the six screens. Shared by Android and desktop.
  *
  * On a wide window (840dp and up: tablets, unfolded foldables, wide desktop windows) Home stays on
  * the left and the other screens open beside it. [twoPanes] forces one layout or the other, for
@@ -151,7 +157,14 @@ private fun AppContent(twoPanes: Boolean) {
         Row(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 modifier = Modifier.width(HomePaneWidth).fillMaxHeight().testTag(AppTags.HOME_PANE),
-                topBar = { PaneTopBar(entry = null, navController = navController, sides = WindowInsetsSides.Start) },
+                topBar = {
+                    PaneTopBar(
+                        entry = null,
+                        navController = navController,
+                        sides = WindowInsetsSides.Start,
+                        settingsOpen = backStackEntry?.destination?.hasRoute<SettingsRoute>() == true
+                    )
+                },
                 contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
             ) { innerPadding ->
                 // Shares Home's ViewModel with the back stack's Home entry, which is always at its bottom
@@ -229,7 +242,8 @@ private fun PaneTopBar(
     sides: WindowInsetsSides,
     showBack: Boolean = true,
     showAppName: Boolean = true,
-    snackbarHostState: SnackbarHostState? = null
+    snackbarHostState: SnackbarHostState? = null,
+    settingsOpen: Boolean = false
 ) {
     TopAppBar(
         windowInsets = TopAppBarDefaults.windowInsets.only(sides + WindowInsetsSides.Top),
@@ -238,11 +252,18 @@ private fun PaneTopBar(
             when {
                 destination?.hasRoute<NewListRoute>() == true -> Text(text = stringResource(Res.string.new_list))
                 destination?.hasRoute<EditListRoute>() == true -> Text(text = stringResource(Res.string.edit_list))
+                destination?.hasRoute<SettingsRoute>() == true -> Text(text = stringResource(Res.string.settings))
                 showAppName -> Text(text = stringResource(Res.string.app_name))
             }
         },
         actions = {
-            val destination = entry?.destination ?: return@TopAppBar
+            // Home's bar, in its own pane (no entry) or on its own: the gear. Not on the placeholder beside it.
+            val isHome = entry == null || (showAppName && entry.destination.hasRoute<HomeRoute>())
+            if (isHome) {
+                SettingsButton(navController = navController, selected = settingsOpen)
+                return@TopAppBar
+            }
+            val destination = entry.destination
             when {
                 // Same ViewModel as the form below: both are scoped to its back stack entry
                 destination.hasRoute<NewListRoute>() ->
@@ -276,6 +297,30 @@ private fun PaneTopBar(
             }
         }
     )
+}
+
+/**
+ * The gear on Home's top bar, opening Settings. [selected] shows it as on while Settings is open
+ * beside Home on a wide window, like the open list's card. Settings replaces whatever was open
+ * beside Home, and opening it again while it's open does nothing.
+ */
+@Composable
+private fun SettingsButton(navController: NavHostController, selected: Boolean) {
+    IconToggleButton(
+        checked = selected,
+        onCheckedChange = {
+            navController.navigate(SettingsRoute) {
+                popUpTo<HomeRoute>()
+                launchSingleTop = true
+            }
+        },
+        colors = IconButtonDefaults.iconToggleButtonColors(
+            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+    ) {
+        Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = stringResource(Res.string.settings))
+    }
 }
 
 /**
@@ -344,6 +389,9 @@ private fun AppNavHost(modifier: Modifier, navController: NavHostController, two
                 },
                 onMissing = { navController.popBackStack() }
             )
+        }
+        composable<SettingsRoute> {
+            HMCSettingsUI()
         }
         composable<DetailRoute> { entry ->
             HMCDetailUI(reveal = entry.toRoute<DetailRoute>().reveal, onSortClick = { listId, resume ->

@@ -14,6 +14,10 @@ data object NewListRoute
 @Serializable
 data class DetailRoute(val listId: String, val reveal: Boolean = false)
 
+/** The app's options and information about it. */
+@Serializable
+data object SettingsRoute
+
 /** Change a list's name and items. */
 @Serializable
 data class EditListRoute(val listId: String)

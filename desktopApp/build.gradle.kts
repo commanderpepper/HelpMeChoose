@@ -34,6 +34,8 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.room.runtime)
     testImplementation(libs.sqlite.bundled)
+    // Tests keep their settings in a temporary file, not the real one in the user's app data
+    testImplementation(libs.datastore.preferences.core)
 }
 
 compose.desktop {

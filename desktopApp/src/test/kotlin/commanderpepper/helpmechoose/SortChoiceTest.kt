@@ -12,14 +12,11 @@ import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.data.local.HMCLists
 import commanderpepper.helpmechoose.data.local.HMCListsValues
 import commanderpepper.helpmechoose.data.local.Relation
-import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.ui.App
-import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -32,9 +29,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 
 /**
  * Tapping Sort on a list left part way through asks whether to continue or start over; other lists
@@ -53,9 +48,7 @@ class SortChoiceTest {
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
-        startKoin {
-            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { database } })
-        }
+        startTestKoin(database)
     }
 
     @After

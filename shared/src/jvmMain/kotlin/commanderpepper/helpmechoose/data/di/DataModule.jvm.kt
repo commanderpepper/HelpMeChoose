@@ -1,9 +1,13 @@
 package commanderpepper.helpmechoose.data.di
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import commanderpepper.helpmechoose.data.local.DATABASE_FILE_NAME
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
+import commanderpepper.helpmechoose.data.settings.SETTINGS_FILE_NAME
+import commanderpepper.helpmechoose.data.settings.settingsDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.koin.core.module.Module
@@ -18,6 +22,12 @@ internal actual val platformDatabaseModule: Module = module {
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
+    }
+
+    single<DataStore<Preferences>> {
+        val file = File(appDataDirectory(), SETTINGS_FILE_NAME)
+        file.parentFile.mkdirs()
+        settingsDataStore(file.absolutePath)
     }
 }
 

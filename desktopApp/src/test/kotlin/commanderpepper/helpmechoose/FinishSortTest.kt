@@ -12,14 +12,11 @@ import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.data.local.HMCLists
 import commanderpepper.helpmechoose.data.local.HMCListsValues
 import commanderpepper.helpmechoose.data.local.Relation
-import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.ui.App
-import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -30,9 +27,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 
 /**
  * Finishing a sort opens the list's results, wherever the sort was started, and Back from there
@@ -51,9 +46,7 @@ class FinishSortTest {
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
-        startKoin {
-            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { database } })
-        }
+        startTestKoin(database)
         // Drinks with one of its three pairs answered, so Sort asks to continue or start over
         runBlocking {
             val dao = database.hmcDao()

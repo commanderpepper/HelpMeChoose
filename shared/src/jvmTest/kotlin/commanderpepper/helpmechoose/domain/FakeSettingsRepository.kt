@@ -11,4 +11,8 @@ class FakeSettingsRepository(exportSettings: ExportSettings = ExportSettings()) 
     val exportSettings = MutableStateFlow(exportSettings)
 
     override fun observeExportSettings(): Flow<ExportSettings> = exportSettings
+
+    override suspend fun setNumberItems(numberItems: Boolean) {
+        exportSettings.value = exportSettings.value.copy(numberItems = numberItems)
+    }
 }
