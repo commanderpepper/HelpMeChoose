@@ -46,6 +46,7 @@ fun HMCEditListUI(
             onAddDraft = viewModel::addDraft,
             onItemChange = viewModel::updateItem,
             onItemRemove = viewModel::removeItem,
+            onImport = viewModel::addItems,
             // Unlike New List, don't open the keyboard straight away: an edit is often to one item
             focusNameOnStart = false
         )

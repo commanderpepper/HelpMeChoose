@@ -1,6 +1,7 @@
 package commanderpepper.helpmechoose.ui.newlist
 
 import androidx.lifecycle.ViewModel
+import commanderpepper.helpmechoose.domain.validation.itemKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,21 @@ abstract class ListFormViewModel(initialState: NewListUIState = NewListUIState()
 
     fun removeItem(id: Int) {
         mutableState.update { state -> state.copy(items = state.items.filterNot { it.id == id }) }
+    }
+
+    /**
+     * Adds imported items after the ones already in the form, skipping any it already has (ignoring
+     * case), and sets the list's name if [name] is given. The "Add item" row is left as it is.
+     */
+    fun addItems(texts: List<String>, name: String? = null) {
+        mutableState.update { state ->
+            val known = state.items.map { itemKey(it.text) }.toMutableSet()
+            val added = texts
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && known.add(itemKey(it)) }
+                .map { NewListItem(nextItemId++, it) }
+            state.copy(items = state.items + added, name = name ?: state.name)
+        }
     }
 
     /** Saves the list, including whatever is typed in the "Add item" row. Does nothing unless [NewListUIState.canSave]. */

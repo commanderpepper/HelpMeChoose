@@ -59,4 +59,18 @@
     <string name="trophy_gold">Gold trophy</string>
     <string name="trophy_silver">Silver trophy</string>
     <string name="trophy_bronze">Bronze trophy</string>
+
+    <!-- Copying a list and importing items -->
+    <string name="copy_list">Copy list</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="import_button">Import</string>
+    <string name="import_items">Import items</string>
+    <string name="import_hint">Paste or type items, separated by commas or one per line</string>
+    <string name="use_first_line_as_name">Use the first line as the list name</string>
+    <plurals name="items_found">
+        <item quantity="one">%1$d item found</item>
+        <item quantity="other">%1$d items found</item>
+    </plurals>
+    <string name="already_listed">%1$d already in the list</string>
+    <string name="add">Add</string>
 </resources>

@@ -12,7 +12,7 @@ import org.koin.dsl.module
 val HMCUIModule = module {
     viewModel { HMCHomeViewModel(observeRankedLists = get(), deleteListUseCase = get()) }
     viewModel { HMCNewListViewModel(createList = get()) }
-    viewModel { HMCDetailViewModel(savedStateHandle = get(), observeRankedList = get()) }
+    viewModel { HMCDetailViewModel(savedStateHandle = get(), observeRankedList = get(), observeExportSettings = get()) }
     viewModel { HMCEditListViewModel(savedStateHandle = get(), observeRankedList = get(), updateList = get()) }
     viewModel {
         HMCSortViewModel(

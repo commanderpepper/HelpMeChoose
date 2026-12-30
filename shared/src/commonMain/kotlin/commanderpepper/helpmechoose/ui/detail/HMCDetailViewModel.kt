@@ -7,34 +7,48 @@ import androidx.navigation.toRoute
 import commanderpepper.helpmechoose.domain.model.Placing
 import commanderpepper.helpmechoose.domain.model.SortProgress
 import commanderpepper.helpmechoose.domain.ranking.placeItems
+import commanderpepper.helpmechoose.domain.transfer.exportText
+import commanderpepper.helpmechoose.domain.usecase.ObserveExportSettingsUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.ui.navigation.DetailRoute
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 class HMCDetailViewModel(
     savedStateHandle: SavedStateHandle,
-    observeRankedList: ObserveRankedListUseCase
+    observeRankedList: ObserveRankedListUseCase,
+    observeExportSettings: ObserveExportSettingsUseCase
 ) : ViewModel() {
 
     private val listId: String = savedStateHandle.toRoute<DetailRoute>().listId
 
     val hmcDetailUIState: StateFlow<HMCDetailUIState> =
-        observeRankedList(listId).map { rankedList ->
+        // The copy text follows the export setting too, so it's right even if that changes while open
+        combine(observeRankedList(listId), observeExportSettings()) { rankedList, exportSettings ->
             if (rankedList != null && rankedList.items.isNotEmpty()) {
                 val placings = placeItems(rankedList.items)
+                val first = placings.firstOrNull { it.place == 1 }
+                val second = placings.firstOrNull { it.place == 2 }
+                val third = placings.firstOrNull { it.place == 3 }
+                val rest = placings.filter { it.place > 3 }
                 HMCDetailUIState.Success(
                     HMCDetailListUI(
                         id = rankedList.list.id,
                         name = rankedList.list.name,
-                        first = placings.firstOrNull { it.place == 1 },
-                        second = placings.firstOrNull { it.place == 2 },
-                        third = placings.firstOrNull { it.place == 3 },
-                        rest = placings.filter { it.place > 3 },
-                        progress = rankedList.progress
+                        first = first,
+                        second = second,
+                        third = third,
+                        rest = rest,
+                        progress = rankedList.progress,
+                        // In the order Detail shows them: the podium, then the rest
+                        exportText = exportText(
+                            name = rankedList.list.name,
+                            placings = listOfNotNull(first, second, third) + rest,
+                            settings = exportSettings
+                        )
                     )
                 )
             } else {
@@ -65,5 +79,7 @@ data class HMCDetailListUI(
     val second: Placing?,
     val third: Placing?,
     val rest: List<Placing>,
-    val progress: SortProgress = SortProgress(answered = 0, total = 0)
+    val progress: SortProgress = SortProgress(answered = 0, total = 0),
+    /** The list as plain text for copying: its name, then its items in ranked order, numbered if set to. */
+    val exportText: String = ""
 )

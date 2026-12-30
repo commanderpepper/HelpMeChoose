@@ -24,6 +24,8 @@ You can sort a list again at any time. If you left a sort part way through, Sort
 
 To change a list later, tap the pencil on its results or Edit on its card on the home screen. You can rename the list, rename items, remove items and add new ones. Renamed items keep their answers, removed items take theirs with them, and new items still need sorting: Sort then offers to continue with just their pairs.
 
+To share a list, tap the copy icon on its results: the list name and its items go on the clipboard one per line, in ranked order and numbered by place (tied items share a number). To add many items at once, tap Import on New List or Edit List and paste or type them, separated by commas or one per line. Leading bullets and numbers are removed, and the first line can become the list name, so a copied list imports straight back.
+
 ## Tech stack
 
 - **Kotlin Multiplatform** 2.4 and **Compose Multiplatform** 1.13 with Material 3
@@ -131,7 +133,7 @@ Builds without a tag (Android Studio, `./gradlew`) use the nearest tag from `git
 ./gradlew :shared:jvmTest
 
 # UI tests of the desktop app: the full create, sort and reopen flow, navigation,
-# list cards, New List, Edit List, Sort's keyboard shortcuts and the continue-or-start-over sheet
+# list cards, New List, Edit List, importing and copying, Sort's keyboard shortcuts and the continue-or-start-over sheet
 ./gradlew :desktopApp:test
 ```
 
