@@ -1,0 +1,4 @@
+<resources>
+    <!-- Tells the debug install apart from the release one on the launcher -->
+    <string name="app_name">Help Me Choose Debug</string>
+</resources>

@@ -18,8 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -68,9 +68,8 @@ fun HMCNewListUI(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(state.savedListId) {
-        state.savedListId?.let(onListCreated)
-    }
+    // Navigates once per saved list; the callback returns straight away, so it needs no coroutine
+    state.savedListId?.let { id -> SideEffect(id) { onListCreated(id) } }
 
     HMCNewListUI(
         modifier = modifier,
@@ -98,7 +97,8 @@ fun HMCNewListUI(
 ) {
     val nameFocus = remember { FocusRequester() }
     if (focusNameOnStart) {
-        LaunchedEffect(Unit) { nameFocus.requestFocus() }
+        // requestFocus() returns straight away, so it needs no coroutine
+        SideEffect(Unit) { nameFocus.requestFocus() }
     }
     val duplicateIds = state.duplicateItemIds
     var showImport by rememberSaveable { mutableStateOf(false) }

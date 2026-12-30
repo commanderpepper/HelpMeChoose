@@ -14,7 +14,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -115,21 +114,34 @@ fun HMCHomeUI(
                 )
             }
         }
-        // Shrinks to just the + while scrolling down the lists, so it covers less of them
-        val expanded = homeUIState !is HomeUIState.Success || listState.isScrollingUp()
-        val newList = stringResource(Res.string.new_list_button)
-        ExtendedFloatingActionButton(
+        NewListButton(
             modifier = Modifier.align(alignment = Alignment.BottomEnd),
-            onClick = onAddClick,
-            expanded = expanded,
-            icon = {
-                // The FAB hides its label from screen readers and is named by its icon instead
-                Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = newList)
-            },
-            text = { Text(text = newList) }
+            listState = listState,
+            showsLists = homeUIState is HomeUIState.Success,
+            onClick = onAddClick
         )
     }
 
+}
+
+/**
+ * New List, shrinking to just the + while scrolling down the lists, so it covers less of them.
+ * The scroll direction is read here, so a change of direction recomposes only this button.
+ */
+@Composable
+private fun NewListButton(modifier: Modifier, listState: LazyListState, showsLists: Boolean, onClick: () -> Unit) {
+    val expanded = !showsLists || listState.isScrollingUp()
+    val newList = stringResource(Res.string.new_list_button)
+    ExtendedFloatingActionButton(
+        modifier = modifier,
+        onClick = onClick,
+        expanded = expanded,
+        icon = {
+            // The FAB hides its label from screen readers and is named by its icon instead
+            Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = newList)
+        },
+        text = { Text(text = newList) }
+    )
 }
 
 /**
@@ -137,22 +149,22 @@ fun HMCHomeUI(
  * with the one before.
  */
 @Composable
-private fun LazyListState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) { mutableIntStateOf(firstVisibleItemIndex) }
-    var previousOffset by remember(this) { mutableIntStateOf(firstVisibleItemScrollOffset) }
-    return remember(this) {
-        derivedStateOf {
-            val up = if (previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousOffset >= firstVisibleItemScrollOffset
-            }
-            previousIndex = firstVisibleItemIndex
-            previousOffset = firstVisibleItemScrollOffset
-            up
+private fun LazyListState.isScrollingUp(): Boolean = remember(this) {
+    // Plain variables, not state: the calculation updates them after reading the scroll position,
+    // and writing state it had just read would be a backwards write
+    var previousIndex = firstVisibleItemIndex
+    var previousOffset = firstVisibleItemScrollOffset
+    derivedStateOf {
+        val up = if (previousIndex != firstVisibleItemIndex) {
+            previousIndex > firstVisibleItemIndex
+        } else {
+            previousOffset >= firstVisibleItemScrollOffset
         }
-    }.value
-}
+        previousIndex = firstVisibleItemIndex
+        previousOffset = firstVisibleItemScrollOffset
+        up
+    }
+}.value
 
 @Preview
 @Composable

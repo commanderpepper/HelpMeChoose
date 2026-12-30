@@ -131,10 +131,10 @@ fun HMCDetailUI(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    item {
+                    item(contentType = "title") {
                         Text(text = list.name, style = MaterialTheme.typography.headlineMedium)
                     }
-                    item {
+                    item(contentType = "podium") {
                         Podium(
                             modifier = Modifier.padding(top = 16.dp),
                             first = list.first,
@@ -144,12 +144,12 @@ fun HMCDetailUI(
                         )
                     }
                     if (list.rest.isNotEmpty()) {
-                        item {
+                        item(contentType = "divider") {
                             HorizontalDivider(modifier = Modifier.revealRest(podiumReveal).padding(vertical = 8.dp))
                         }
                     }
                     list.rest.forEach { placing ->
-                        items(items = placing.names, key = { it }) { name ->
+                        items(items = placing.names, key = { it }, contentType = { "row" }) { name ->
                             PlaceRow(
                                 modifier = Modifier.revealRest(podiumReveal),
                                 place = placing.place,
