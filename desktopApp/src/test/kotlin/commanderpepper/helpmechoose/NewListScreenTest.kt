@@ -18,11 +18,8 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
-import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.ui.App
-import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import commanderpepper.helpmechoose.ui.newlist.NewListTags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,9 +30,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 
 /** The New List screen: the top bar's Save, typing items with Enter, repeats and removing. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -51,9 +46,7 @@ class NewListScreenTest {
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
-        startKoin {
-            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { database } })
-        }
+        startTestKoin(database)
     }
 
     @After

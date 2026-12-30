@@ -8,6 +8,7 @@ import commanderpepper.helpmechoose.domain.usecase.StartSortUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListsUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveExportSettingsUseCase
+import commanderpepper.helpmechoose.domain.usecase.SetNumberItemsUseCase
 import commanderpepper.helpmechoose.domain.usecase.UpdateListUseCase
 import org.koin.dsl.module
 
@@ -22,4 +23,5 @@ val DomainModule = module {
     factory { DeleteListUseCase(repository = get()) }
     factory { UpdateListUseCase(repository = get()) }
     factory { ObserveExportSettingsUseCase(repository = get()) }
+    factory { SetNumberItemsUseCase(repository = get()) }
 }

@@ -11,12 +11,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.data.di.DataModule
-import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.ui.App
 import commanderpepper.helpmechoose.ui.detail.PodiumTags
-import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -28,9 +25,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 import java.io.File
 
 /**
@@ -66,10 +61,7 @@ class DesktopAppFlowTest {
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
         database = db
-        startKoin {
-            // The last module wins, so the test database replaces the app-data one
-            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { db } })
-        }
+        startTestKoin(db)
     }
 
     private fun stopApp() {

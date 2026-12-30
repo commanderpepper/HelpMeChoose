@@ -19,14 +19,11 @@ import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import commanderpepper.helpmechoose.data.di.DataModule
 import commanderpepper.helpmechoose.data.local.HMCListDatabase
 import commanderpepper.helpmechoose.data.local.HMCLists
 import commanderpepper.helpmechoose.data.local.HMCListsValues
 import commanderpepper.helpmechoose.data.local.Relation
-import commanderpepper.helpmechoose.domain.di.DomainModule
 import commanderpepper.helpmechoose.ui.App
-import commanderpepper.helpmechoose.ui.module.HMCUIModule
 import commanderpepper.helpmechoose.ui.newlist.NewListTags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,9 +37,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
-import org.koin.dsl.module
 
 /** Editing a list from Detail's pencil and from its Home card. Uses an in-memory database. */
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -58,9 +53,7 @@ class EditListTest {
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
-        startKoin {
-            modules(HMCUIModule, DomainModule, DataModule, module { single<HMCListDatabase> { database } })
-        }
+        startTestKoin(database)
         // Drinks, fully sorted: Juice beat Coffee and Tea, Coffee beat Tea
         runBlocking {
             database.hmcDao().insertListWithValues(

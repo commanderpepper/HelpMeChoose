@@ -24,13 +24,14 @@ You can sort a list again at any time. If you left a sort part way through, Sort
 
 To change a list later, tap the pencil on its results or Edit on its card on the home screen. You can rename the list, rename items, remove items and add new ones. Renamed items keep their answers, removed items take theirs with them, and new items still need sorting: Sort then offers to continue with just their pairs.
 
-To share a list, tap the copy icon on its results: the list name and its items go on the clipboard one per line, in ranked order and numbered by place (tied items share a number). To add many items at once, tap Import on New List or Edit List and paste or type them, separated by commas or one per line. Leading bullets and numbers are removed, and the first line can become the list name, so a copied list imports straight back.
+To share a list, tap the copy icon on its results: the list name and its items go on the clipboard one per line, in ranked order and numbered by place (tied items share a number), or without numbers if you turn that off in Settings. To add many items at once, tap Import on New List or Edit List and paste or type them, separated by commas or one per line. Leading bullets and numbers are removed, and the first line can become the list name, so a copied list imports straight back.
 
 ## Tech stack
 
 - **Kotlin Multiplatform** 2.4 and **Compose Multiplatform** 1.13 with Material 3
 - **Theming:** follows the device's light or dark mode. On Android 12 and later it uses the device's colours (Material You); elsewhere, the app's own gold and green palette (`ui/theme`)
 - **Room** (multiplatform) for storage, with **KSP**
+- **DataStore** (Preferences, multiplatform) for settings
 - **Koin** for dependency injection
 - **Navigation Compose** (multiplatform) with type-safe routes
 - **Coroutines and Flow**: ViewModels expose `StateFlow`, collected with `collectAsStateWithLifecycle`
@@ -55,15 +56,16 @@ ui       Compose screens and ViewModels
   │      calls use cases, sees only domain models
   ▼
 domain   models (ChoiceList, Comparison, RankedList), use cases, scoring,
-  ▲      and the ChoiceListRepository interface. Plain Kotlin, no Room.
+  ▲      and the ChoiceListRepository and SettingsRepository interfaces. Plain Kotlin, no Room.
   │      implements the repository interface
-data     Room database and DAO, ChoiceListRepositoryImpl, entity ↔ model mappers
+data     Room database and DAO, ChoiceListRepositoryImpl, entity ↔ model mappers,
+         DataStoreSettingsRepository
 ```
 
 - **`ui`**: each screen has a ViewModel that exposes a `StateFlow` and calls use cases. No ViewModel touches the database.
-- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, edit a list, start a sort (continuing or starting over), answer a pair, clear a list's answers, delete a list. Scoring (`rankItems`), podium places (`placeItems`) and list validation live here.
-- **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction, and so is an edited one.
-- **Koin**: `DataModule` (each platform supplies its database), `DomainModule` and `HMCUIModule`. Both apps load all three.
+- **`domain`**: one use case class per action: observe every list ranked (for Home), observe one ranked list, create a list, edit a list, start a sort (continuing or starting over), answer a pair, clear a list's answers, delete a list, read and change the export settings. Scoring (`rankItems`), podium places (`placeItems`) and list validation live here.
+- **`data`**: Room stays behind `ChoiceListRepositoryImpl`, which maps database rows to domain models. A new list and its pairs are saved in one transaction, and so is an edited one. Settings are kept in a DataStore file beside the database, read through `DataStoreSettingsRepository`.
+- **Koin**: `DataModule` (each platform supplies its database and settings file), `DomainModule` and `HMCUIModule`. Both apps load all three.
 
 ## Building
 
@@ -133,10 +135,10 @@ Builds without a tag (Android Studio, `./gradlew`) use the nearest tag from `git
 ./gradlew :shared:jvmTest
 
 # UI tests of the desktop app: the full create, sort and reopen flow, navigation,
-# list cards, New List, Edit List, importing and copying, Sort's keyboard shortcuts and the continue-or-start-over sheet
+# list cards, New List, Edit List, importing and copying, Settings, Sort's keyboard shortcuts and the continue-or-start-over sheet
 ./gradlew :desktopApp:test
 ```
 
 ## Privacy
 
-Lists are stored only in a local database on your phone or computer, and nothing is shared. See the [privacy policy](privacyPolicy).
+Lists and settings are stored only on your phone or computer, and nothing is shared. See the [privacy policy](privacyPolicy).

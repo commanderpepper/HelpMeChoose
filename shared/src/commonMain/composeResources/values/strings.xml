@@ -73,4 +73,16 @@
     </plurals>
     <string name="already_listed">%1$d already in the list</string>
     <string name="add">Add</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="options">Options</string>
+    <string name="about">About</string>
+    <string name="number_items">Number items when copying</string>
+    <string name="number_items_detail">Puts each item’s place in front of it, like 1. Juice</string>
+    <string name="app_description">Rank anything by choosing between two items at a time.</string>
+    <string name="version">Version %1$s</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_note">Your lists are stored only on this device, and nothing is shared.</string>
+    <string name="source_code">Source code</string>
 </resources>

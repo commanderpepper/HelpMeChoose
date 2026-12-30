@@ -12,6 +12,7 @@ import commanderpepper.helpmechoose.domain.usecase.StartSortUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListsUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveRankedListUseCase
 import commanderpepper.helpmechoose.domain.usecase.ObserveExportSettingsUseCase
+import commanderpepper.helpmechoose.domain.usecase.SetNumberItemsUseCase
 import commanderpepper.helpmechoose.domain.usecase.UpdateListUseCase
 import org.junit.Test
 import org.koin.dsl.koinApplication
@@ -37,5 +38,6 @@ class DomainModuleTest {
         koin.get<DeleteListUseCase>()
         koin.get<UpdateListUseCase>()
         koin.get<ObserveExportSettingsUseCase>()
+        koin.get<SetNumberItemsUseCase>()
     }
 }
