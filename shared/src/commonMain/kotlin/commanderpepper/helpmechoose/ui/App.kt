@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -165,7 +166,7 @@ private fun AppContent(twoPanes: Boolean) {
                         settingsOpen = backStackEntry?.destination?.hasRoute<SettingsRoute>() == true
                     )
                 },
-                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Top)
             ) { innerPadding ->
                 // Shares Home's ViewModel with the back stack's Home entry, which is always at its bottom
                 val homeEntry = backStackEntry?.let { navController.homeEntry() }
@@ -192,8 +193,8 @@ private fun AppContent(twoPanes: Boolean) {
                         snackbarHostState = snackbarHostState
                     )
                 },
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
+                snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.windowInsetsPadding(BottomInsets)) },
+                contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Top)
             ) { innerPadding ->
                 AppNavHost(
                     modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
@@ -212,9 +213,9 @@ private fun AppContent(twoPanes: Boolean) {
                     snackbarHostState = snackbarHostState
                 )
             },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            // safeDrawing includes the keyboard, so content and bottom buttons move above it
-            contentWindowInsets = WindowInsets.safeDrawing
+            snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.windowInsetsPadding(BottomInsets)) },
+            // The bottom (gesture bar and keyboard) is left to each screen, so lists can scroll behind the bar
+            contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
         ) { innerPadding ->
             AppNavHost(
                 modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),

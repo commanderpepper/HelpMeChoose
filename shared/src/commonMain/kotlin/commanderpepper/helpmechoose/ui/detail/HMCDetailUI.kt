@@ -7,15 +7,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +55,7 @@ import commanderpepper.helpmechoose.resources.place_second
 import commanderpepper.helpmechoose.resources.place_third
 import commanderpepper.helpmechoose.resources.points
 import commanderpepper.helpmechoose.resources.sort_list
+import commanderpepper.helpmechoose.ui.BottomInsets
 import commanderpepper.helpmechoose.ui.TrophyIcon
 import commanderpepper.helpmechoose.ui.sort.SortChoiceSheet
 import org.jetbrains.compose.resources.StringResource
@@ -127,8 +131,8 @@ fun HMCDetailUI(
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    // Room below the last row so the Sort button doesn't cover it
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 88.dp),
+                    // Room below the last row so the Sort button doesn't cover it, and for the gesture bar
+                    contentPadding = BottomInsets.add(WindowInsets(left = 16.dp, top = 16.dp, right = 16.dp, bottom = 88.dp)).asPaddingValues(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     item(contentType = "title") {
@@ -161,8 +165,9 @@ fun HMCDetailUI(
                 }
                 Button(
                     modifier = Modifier
-                        .padding(16.dp)
-                        .align(Alignment.BottomEnd),
+                        .align(Alignment.BottomEnd)
+                        .windowInsetsPadding(BottomInsets)
+                        .padding(16.dp),
                     onClick = {
                         if (list.progress.isPartlySorted) showSortChoice = true else onSortClick(list.id, false)
                     }) {

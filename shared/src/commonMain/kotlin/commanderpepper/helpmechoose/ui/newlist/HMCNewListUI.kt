@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -46,6 +48,7 @@ import commanderpepper.helpmechoose.resources.import_button
 import commanderpepper.helpmechoose.resources.items
 import commanderpepper.helpmechoose.resources.list_name
 import commanderpepper.helpmechoose.resources.remove_item
+import commanderpepper.helpmechoose.ui.BottomInsets
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -116,7 +119,10 @@ fun HMCNewListUI(
     Column(
         modifier = modifier
             .fillMaxSize()
+            // Above the keyboard while it's open; behind the gesture bar, and ending above it, while it's not
+            .imePadding()
             .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(BottomInsets)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
