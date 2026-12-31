@@ -4,9 +4,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,6 +55,7 @@ import commanderpepper.helpmechoose.resources.ic_expand_more
 import commanderpepper.helpmechoose.resources.ic_sort
 import commanderpepper.helpmechoose.resources.no_items_yet
 import commanderpepper.helpmechoose.resources.sort
+import commanderpepper.helpmechoose.ui.BottomInsets
 import commanderpepper.helpmechoose.ui.RankedItemRow
 import commanderpepper.helpmechoose.ui.home.HMCItem
 import org.jetbrains.compose.resources.painterResource
@@ -73,8 +76,9 @@ fun HMCListUI(
         modifier = modifier,
         state = state,
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Top),
-        // Room below the last card so the New List button doesn't cover its buttons
-        contentPadding = PaddingValues(bottom = 88.dp)
+        // Room below the last card so the New List button doesn't cover its buttons. The bottom inset is
+        // inside the list, so cards scroll behind the gesture bar and the last one still ends above it
+        contentPadding = BottomInsets.add(WindowInsets(left = 16.dp, top = 16.dp, right = 16.dp, bottom = 88.dp)).asPaddingValues()
     ) {
         // Keyed by id so each card keeps its expanded state when lists are added or deleted
         items(items = hmcList, key = { it.id }, contentType = { "card" }) { item ->

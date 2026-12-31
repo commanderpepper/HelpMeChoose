@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import commanderpepper.helpmechoose.resources.Res
 import commanderpepper.helpmechoose.resources.ic_add
 import commanderpepper.helpmechoose.resources.new_list_button
+import commanderpepper.helpmechoose.ui.BottomInsets
 import commanderpepper.helpmechoose.ui.lists.HMCListUI
 import commanderpepper.helpmechoose.ui.sort.SortChoiceSheet
 import org.jetbrains.compose.resources.painterResource
@@ -43,7 +45,7 @@ fun HMCHomeUI(
 ){
     val homeUIState = hmcHomeViewModel.hmcItemList.collectAsStateWithLifecycle()
     HMCHomeUI(
-        modifier = modifier.padding(16.dp),
+        modifier = modifier,
         homeUIState = homeUIState.value,
         selectedListId = selectedListId,
         onHMCClick = onHMCClick,
@@ -82,7 +84,7 @@ fun HMCHomeUI(
         when(homeUIState){
             HomeUIState.Loading -> {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -91,7 +93,7 @@ fun HMCHomeUI(
             }
             is HomeUIState.NoData -> {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -115,7 +117,10 @@ fun HMCHomeUI(
             }
         }
         NewListButton(
-            modifier = Modifier.align(alignment = Alignment.BottomEnd),
+            modifier = Modifier
+                .align(alignment = Alignment.BottomEnd)
+                .windowInsetsPadding(BottomInsets)
+                .padding(16.dp),
             listState = listState,
             showsLists = homeUIState is HomeUIState.Success,
             onClick = onAddClick

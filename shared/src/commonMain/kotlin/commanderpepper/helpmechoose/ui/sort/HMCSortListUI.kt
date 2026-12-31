@@ -8,8 +8,10 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -55,6 +57,7 @@ import commanderpepper.helpmechoose.resources.pairs_left
 import commanderpepper.helpmechoose.resources.ranking_so_far
 import commanderpepper.helpmechoose.resources.shortcut_key
 import commanderpepper.helpmechoose.resources.which_do_you_like_better
+import commanderpepper.helpmechoose.ui.BottomInsets
 import commanderpepper.helpmechoose.ui.RankedItemRow
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
@@ -236,7 +239,7 @@ private fun LiveRanking(modifier: Modifier = Modifier, ranking: List<RankedItem>
 
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = BottomInsets.add(WindowInsets(left = 16.dp, top = 16.dp, right = 16.dp, bottom = 16.dp)).asPaddingValues(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item(contentType = "header") {

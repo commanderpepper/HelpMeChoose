@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +42,7 @@ import commanderpepper.helpmechoose.resources.privacy
 import commanderpepper.helpmechoose.resources.privacy_note
 import commanderpepper.helpmechoose.resources.source_code
 import commanderpepper.helpmechoose.resources.version
+import commanderpepper.helpmechoose.ui.BottomInsets
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -80,6 +82,7 @@ fun HMCSettingsUI(
                 .widthIn(max = MaxSettingsWidth)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(BottomInsets)
                 .padding(vertical = 8.dp)
         ) {
             SectionHeader(Res.string.options)
